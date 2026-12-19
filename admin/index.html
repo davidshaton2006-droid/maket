@@ -105,7 +105,7 @@ tbody tr:hover{background:#f3f7f3}
 .gatebtn:hover{filter:brightness(1.08);transform:translateY(-1px)}
 @keyframes fyRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fyModal{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes fyBar{from{width:0}to{width:var(--bar-width,100%)}}
+@keyframes fyBar{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
 body.dark{--bg:#0a0e0b;--card:#172019;--ink:#e7eee9;--muted:#9ba69f;--line:#29372e;--soft:#203b2a;background:#0a0e0b;color:#e7eee9}
 body.dark .side{background:#111b14}
 body.dark .top{background:#141d17ed;border-color:#29372e}
