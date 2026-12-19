@@ -483,4 +483,73 @@ window.importExcelLeads=async function(input){
 const importInput=document.getElementById('excelFile');
 if(importInput)importInput.accept='.xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv';
 })();
+</script><script>
+(function(){
+const IMPORT_BUILD='CRM-EXCEL-IMPORT-20261219-04';
+function importKey(v){return String(v??'').toLowerCase().replace(/ё/g,'е').replace(/[«»"'.,]/g,'').replace(/[^a-zа-я0-9]/gi,'')}
+function importCell(v){return v===null||v===undefined?'':String(v).trim()}
+function importHeaderIndex(headers,names){return headers.findIndex(h=>names.includes(importKey(h)))}
+window.importExcelLeads=async function(input){
+ const file=input&&input.files&&input.files[0];if(!file)return;
+ const show=s=>{const target=document.getElementById('excelResult');if(target)target.innerHTML=s};
+ show('<div class="notice">Импортёр '+IMPORT_BUILD+' · читаю '+esc(file.name)+'…</div>');
+ try{
+  if(!window.XLSX)throw new Error('Не загружена библиотека Excel (XLSX). Проверь интернет-соединение и обнови страницу.');
+  const book=window.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+  let chosen=null,chosenName='',headers=null,nameCol=-1,headerRow=-1,bestRows=-1;
+  const headerNames=['организация','название','названиеорганизации','компания','бизнес','наименование'];
+  for(const sheetName of book.SheetNames){
+   const matrix=window.XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,defval:'',raw:false});
+   for(let ri=0;ri<Math.min(matrix.length,50);ri++){
+    const hs=matrix[ri].map(importCell),ni=importHeaderIndex(hs,headerNames);
+    if(ni<0)continue;
+    const count=matrix.slice(ri+1).filter(row=>importCell(row[ni])).length;
+    if(count>bestRows){bestRows=count;chosen=matrix;chosenName=sheetName;headers=hs;nameCol=ni;headerRow=ri}
+   }
+  }
+  if(!chosen||bestRows<1)throw new Error('Не найден лист с заполненной колонкой «Организация».');
+  const ix={
+   source:headers.findIndex(h=>importKey(h).startsWith('источник')),
+   contact:importHeaderIndex(headers,['контакт','телефон','номер телефона']),
+   reason:headers.findIndex(h=>importKey(h).startsWith('почему')),
+   offer:headers.findIndex(h=>importKey(h).startsWith('чтоикакпредложить')||importKey(h)==='предложение'),
+   verification:headers.findIndex(h=>importKey(h).startsWith('статуспроверки')),
+   category:importHeaderIndex(headers,['категория','ниша','сфера']),
+   city:importHeaderIndex(headers,['город']),
+   website:importHeaderIndex(headers,['сайт','вебсайт','website']),
+   phone:importHeaderIndex(headers,['телефон','номер телефона']),
+   email:importHeaderIndex(headers,['email','почта','электроннаяпочта'])
+  };
+  if(!Array.isArray(db.leads))db.leads=[];
+  const existing=new Map();
+  db.leads.forEach(l=>{const k=importKey(l.name);if(k&&!existing.has(k))existing.set(k,l)});
+  let added=0,updated=0,alreadyPresent=0,empty=0;
+  const rows=chosen.slice(headerRow+1);
+  for(const row of rows){
+   const name=importCell(row[nameCol]);if(!name){empty++;continue}
+   const contact=ix.contact>=0?importCell(row[ix.contact]):'';
+   const phone=ix.phone>=0?importCell(row[ix.phone]):(contact.match(/(?:\+?\d[\d\s()\-]{7,}\d)/)||[])[0]||'';
+   const email=ix.email>=0?importCell(row[ix.email]):(contact.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)||[])[0]||'';
+   const get=k=>ix[k]>=0?importCell(row[ix[k]]):'';
+   const obj={name,category:get('category'),city:get('city')||db.settings?.defaultCity||'Краснодар',phone,email,website:get('website'),source:get('source')||file.name,reason:get('reason'),offer:get('offer'),notes:get('verification')?'Статус проверки при импорте: '+get('verification'):'',stage:'Новый',priority:'Средний',created:new Date().toISOString()};
+   const old=existing.get(importKey(name));
+   if(old){
+    let changed=false;
+    ['category','city','phone','email','website','source','reason','offer','notes'].forEach(k=>{if(obj[k]&&!old[k]){old[k]=obj[k];changed=true}});
+    if(changed){old.updated=new Date().toISOString();updated++}else alreadyPresent++;
+   }else{
+    obj.id=id();db.leads.push(obj);existing.set(importKey(name),obj);added++;
+   }
+  }
+  const after=Number(db.leads.length);
+  if(added||updated)save();
+  if(after<added)throw new Error('Проверка сохранения не пройдена: итоговое количество записей меньше числа новых строк.');
+  show('<div class="notice"><b>Импортёр '+IMPORT_BUILD+' · обработка завершена</b><br>Файл: '+esc(file.name)+'<br>Лист: <b>'+esc(chosenName)+'</b><br>Строк с организациями в файле: <b>'+bestRows+'</b><br><b>Добавлено новых: '+added+'</b><br>Обновлено карточек: '+updated+'<br>Уже присутствовали без изменений: '+alreadyPresent+'<br>Пустых строк: '+empty+'<br>Всего организаций в CRM после импорта: <b>'+after+'</b></div>');
+  const current=document.getElementById('excelResult');if(current)current.dataset.importBuild=IMPORT_BUILD;
+ }catch(e){show('<div class="notice" style="border-color:#d66"><b>Импорт не выполнен · '+IMPORT_BUILD+'</b><br>'+esc(e.message)+'</div>')}
+ input.value='';
+};
+const importInput=document.getElementById('excelFile');
+if(importInput)importInput.accept='.xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv';
+})();
 </script></body></html>
