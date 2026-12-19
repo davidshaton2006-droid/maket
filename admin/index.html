@@ -376,4 +376,38 @@ window.importExcelLeads=async function(input){const file=input?.files?.[0];if(!f
 window.downloadExcelTemplate=function(){if(!window.XLSX)return alert('Модуль Excel не загрузился. Обнови страницу и попробуй снова.');const headers=['Название организации','Категория','Город','Адрес','Телефон','Email','Сайт','Соцсеть','Источник','Рейтинг','Почему подходит','Что предложить','Этап','Приоритет','Заметки'],example=['Пример компании','Автосервис','Краснодар','','','','','','Яндекс Карты','','Есть потенциал для сайта','Сайт компании','Новый','Средний','Удалите пример перед заполнением'];const ws=XLSX.utils.aoa_to_sheet([headers,example]);ws['!cols']=headers.map(()=>({wch:22}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Организации');XLSX.writeFile(wb,'CRM-шаблон-импорта.xlsx')};
 const input=document.getElementById('importFile');if(input)input.accept='.json,.csv,.xls,.xlsx,application/json,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 })();
+</script><script>
+(function(){
+const oldImport=window.importExcelLeads;
+window.importExcelLeads=async function(input){
+ const file=input&&input.files&&input.files[0];if(!file)return;
+ const result=document.getElementById('excelResult');
+ if(result)result.innerHTML='<div class="notice">Проверяю листы файла '+esc(file.name)+'…</div>';
+ try{
+  if(!window.XLSX)throw Error('Не загрузился модуль Excel. Обнови страницу и попробуй снова.');
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+  let chosen=null,chosenIndex=-1,headerIndex=-1;
+  for(let si=0;si<wb.SheetNames.length;si++){
+   const sheet=wb.Sheets[wb.SheetNames[si]];
+   const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false});
+   for(let ri=0;ri<Math.min(matrix.length,30);ri++){
+    const headers=matrix[ri].map(x=>String(x).trim());
+    const normalized=headers.map(x=>String(x).toLowerCase().replace(/ё/g,'е').replace(/[\s_\-./\\]+/g,'').replace(/[^\p{L}\p{N}]/gu,''));
+    const hasName=normalized.some(x=>['name','название','названиеорганизации','организация','компания','бизнес','наименование','названиекомпании'].includes(x));
+    if(hasName){chosen=matrix;chosenIndex=si;headerIndex=ri;break}
+   }
+   if(chosen)break;
+  }
+  if(!chosen)throw Error('Не найден лист с организациями. Нужна строка заголовков с колонкой «Организация», «Название» или «Компания».');
+  const headers=chosen[headerIndex].map(x=>String(x).trim());
+  const rows=chosen.slice(headerIndex+1).filter(row=>row.some(x=>String(x).trim()));
+  const dataResult=importRows(rows,headers,file.name);
+  const sheetName=wb.SheetNames[chosenIndex];
+  const unknown=dataResult.unmapped.length?'<p class="sub">Не распознаны дополнительные колонки: '+dataResult.unmapped.map(esc).join(', ')+'</p>':'';
+  const msg='<div class="notice"><b>Импорт завершён. Лист: '+esc(sheetName)+'</b><br>Строк в таблице: '+rows.length+'<br>Добавлено организаций: '+dataResult.added+'<br>Пропущено возможных дубликатов: '+dataResult.duplicates+'</div>'+unknown;
+  if(result)result.innerHTML=msg;else alert('Добавлено: '+dataResult.added);
+ }catch(e){if(result)result.innerHTML='<div class="notice" style="border-color:#d66">Ошибка импорта: '+esc(e.message)+'</div>';else alert(e.message)}
+ input.value='';
+};
+})();
 </script></body></html>
