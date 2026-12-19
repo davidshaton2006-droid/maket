@@ -805,4 +805,34 @@ const oldRender=window.render;
 window.render=function(p){oldRender(p);if(p==='leads'){const s=document.getElementById('leadSearch');if(s)s.oninput=filtered;['leadStage','leadCategory','leadPriority'].forEach(id=>{const x=document.getElementById(id);if(x)x.onchange=filtered});if(window.matchMedia('(max-width:760px)').matches)filtered()}};
 window.addEventListener('resize',()=>{if(typeof currentPage!=='undefined'&&currentPage==='leads')filtered()});
 })();
+</script><script id="mobile-navigation-stability">
+(function(){
+ const labels={dashboard:'Обзор',leads:'База бизнесов',campaigns:'Рассылки',tasks:'Задачи',pipeline:'Сделки',mockups:'Макеты',templates:'Шаблоны',analytics:'Аналитика',knowledge:'База знаний',data:'Импорт и экспорт',settings:'Настройки'};
+ function openPage(p){
+  if(!labels[p])return;
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
+  const crumb=document.getElementById('crumb');
+  if(crumb)crumb.textContent='Рабочее пространство / '+labels[p];
+  const content=document.getElementById('content');
+  try{
+   if(typeof window.render==='function')window.render(p);
+   else if(typeof window.setPage==='function')window.setPage(p);
+   if(p==='leads'){
+    const table=document.getElementById('leadTable');
+    if(!table)throw new Error('Не создан контейнер базы бизнесов');
+    if(window.matchMedia('(max-width:760px)').matches&&typeof window.renderLeadRows==='function')window.renderLeadRows();
+   }
+  }catch(err){
+   console.error('CRM mobile navigation error:',err);
+   if(content)content.innerHTML='<div class="panel"><h3>Не удалось открыть раздел</h3><p class="sub">'+String(err?.message||err)+'</p><button class="btn" onclick="location.reload()">Перезагрузить CRM</button></div>';
+  }
+  const sheet=document.getElementById('mobileMoreSheet'),more=document.getElementById('mobileMoreButton');
+  if(sheet){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true')}
+  if(more)more.setAttribute('aria-expanded','false');
+ }
+ window.crmOpenPage=openPage;
+ document.querySelectorAll('.mobile-bottom-nav [data-page],.mobile-more-grid [data-page]').forEach(btn=>{
+  btn.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();openPage(this.dataset.page)},true);
+ });
+})();
 </script></body></html>
