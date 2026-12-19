@@ -578,6 +578,7 @@ async function pullCloud(){
  status('Загружаю облачную базу…');
  const {data,error}=await client.from('crm_workspace').select('payload,updated_at').eq('user_id',activeUser.id).maybeSingle();
  if(error)throw error;
+ cloudReady=true;
  if(data?.payload){
   try{localStorage.setItem('workspace_crm_local_before_cloud_migration',JSON.stringify(db))}catch(e){}
   db=data.payload;
