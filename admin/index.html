@@ -143,6 +143,39 @@ button,.btn,.navbtn{ -webkit-tap-highlight-color:transparent;touch-action:manipu
 }
 @media(min-width:761px){.mobile-bottom-nav,.mobile-more-sheet{display:none!important}}
 @media(prefers-reduced-motion:reduce){.mobile-more-panel{animation:none!important}}
+</style><style id="mobile-lead-cards">
+.mobile-lead-list{display:none}
+@media(max-width:760px){
+ #leadTable{overflow:visible!important}
+ #leadTable>table{display:none!important}
+ .mobile-lead-list{display:grid;gap:11px}
+ .mobile-lead-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 7px 22px -20px #15251a66;animation:leadCardIn .28s var(--ease) both}
+ .mobile-lead-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+ .mobile-lead-name{font-size:15px;font-weight:800;line-height:1.28;letter-spacing:-.025em;overflow-wrap:anywhere}
+ .mobile-lead-sub{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.45}
+ .mobile-lead-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+ .mobile-lead-badges .tag{font-size:9px}
+ .mobile-lead-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}
+ .mobile-lead-data-item{min-width:0;padding:9px 10px;border-radius:12px;background:var(--surface)}
+ .mobile-lead-data-item.full{grid-column:1/-1}
+ .mobile-lead-data-label{font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+ .mobile-lead-data-value{font-size:11px;line-height:1.45;overflow-wrap:anywhere;color:var(--ink)}
+ .mobile-lead-data-value a{color:var(--accent);font-weight:700;text-decoration:none}
+ .mobile-lead-data-value a:active{text-decoration:underline}
+ .mobile-lead-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+ .mobile-lead-actions .btn{flex:1 1 auto;min-height:39px;justify-content:center;font-size:10px}
+ .mobile-lead-actions a.btn{text-decoration:none;display:inline-flex;align-items:center}
+ .mobile-lead-source{display:flex;align-items:center;gap:6px;min-width:0;margin-top:10px;font-size:10px}
+ .mobile-lead-source a{color:var(--accent);font-weight:700;overflow-wrap:anywhere}
+ .mobile-lead-filter-note{font-size:10px;color:var(--muted);padding:0 3px 4px}
+ .mobile-lead-card .lead-detail-toggle{margin-top:10px;width:100%;border:0;background:transparent;color:var(--accent);font-size:10px;font-weight:800;text-align:left;padding:7px 0}
+ .mobile-lead-extra{display:none;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+ .mobile-lead-card.expanded .mobile-lead-extra{display:grid;gap:8px}
+ .mobile-lead-card.expanded .lead-detail-toggle:after{content:" ↑"}
+ .mobile-lead-card:not(.expanded) .lead-detail-toggle:after{content:" ↓"}
+}
+@keyframes leadCardIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.mobile-lead-card{animation:none}}
 </style></head>
 <body><section class="gate" id="pinGate"><div class="gatebox">
 <div class="gatebrand">WORKSPACE / PRIVATE AREA</div>
@@ -723,5 +756,52 @@ const originalSetPage=window.setPage;
 if(typeof originalSetPage==='function'){
  window.setPage=function(p){originalSetPage(p);const primary=['dashboard','leads','campaigns','tasks'];more.classList.toggle('active',!primary.includes(p));};
 }
+})();
+</script><script>
+(function(){
+const root=document.getElementById('content');
+function safe(v){return String(v??'').trim()}
+function esc(v){return typeof escHtml==='function'?escHtml(safe(v)):safe(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function url(v){let s=safe(v);if(!s)return '';return /^https?:\/\//i.test(s)?s:'https://'+s}
+function link(label,href,icon){return href?'<a class="btn small" target="_blank" rel="noopener noreferrer" href="'+esc(href)+'">'+icon+' '+label+'</a>':''}
+function data(label,value,full=false){if(!safe(value))return '';return '<div class="mobile-lead-data-item'+(full?' full':'')+'"><div class="mobile-lead-data-label">'+label+'</div><div class="mobile-lead-data-value">'+esc(value)+'</div></div>'}
+function renderCards(rows){
+ const host=document.getElementById('leadTable');if(!host)return;
+ const count='<div class="mobile-lead-filter-note">Показано '+rows.length+' из '+db.leads.length+' организаций · карточки раскрываются полностью</div>';
+ const cards=rows.map((l,n)=>{
+  const id=Number(l.id), phone=safe(l.phone),email=safe(l.email),website=safe(l.website),source=safe(l.source),social=safe(l.social),stage=safe(l.stage)||'Новый',priority=safe(l.priority)||'Средний';
+  const sc=typeof scoreBusiness==='function'?scoreBusiness(l).score:(typeof scoreLead==='function'?scoreLead(l).score:0);
+  const tel=phone?'<a class="btn small" href="tel:'+esc(phone.replace(/[^\d+]/g,''))+'">☎ Позвонить</a>':'';
+  const wa=typeof phoneKey==='function'&&phoneKey(phone)?'<a class="btn small" target="_blank" rel="noopener" href="https://wa.me/'+phoneKey(phone)+'">WhatsApp</a>':'';
+  const mail=email?'<a class="btn small" href="mailto:'+esc(email)+'">✉ Email</a>':'';
+  const site=link('Сайт',url(website),'↗');
+  const sourceUrl=/^https?:\/\//i.test(source)?source:'';
+  const sourceLink=sourceUrl?'<a target="_blank" rel="noopener noreferrer" href="'+esc(sourceUrl)+'">Открыть источник ↗</a>':(source?'<span>'+esc(source)+'</span>':'<span>Источник не указан</span>');
+  const main='<div class="mobile-lead-top"><div style="min-width:0"><div class="mobile-lead-name">'+esc(l.name||'Без названия')+'</div><div class="mobile-lead-sub">'+esc([l.category,l.city,l.address].filter(Boolean).join(' · '))+'</div></div><input class="leadPick" type="checkbox" aria-label="Выбрать '+esc(l.name)+'" value="'+esc(l.id)+'" '+(typeof selectedLeadIds!=='undefined'&&selectedLeadIds.has(String(l.id))?'checked':'')+'></div>'+
+  '<div class="mobile-lead-badges"><span class="tag">'+esc(stage)+'</span><span class="tag">'+esc(priority)+' приоритет</span><span class="tag">'+sc+'/100 потенциал</span></div>'+
+  '<div class="mobile-lead-data">'+data('Телефон',phone)+data('Категория',l.category)+data('Город',l.city)+data('Рейтинг / отзывы',l.rating)+data('Email',email,true)+data('Адрес',l.address,true)+'</div>'+
+  '<div class="mobile-lead-source"><b>Источник:</b> '+sourceLink+'</div>'+
+  '<div class="mobile-lead-actions">'+tel+wa+mail+site+'</div>'+
+  '<button class="lead-detail-toggle" type="button" aria-expanded="false">Все данные и предложение</button>'+
+  '<div class="mobile-lead-extra">'+
+  '<div class="mobile-lead-data">'+data('Сайт',website,true)+data('Соцсеть / мессенджер',social,true)+data('Почему добавлена',l.reason,true)+data('Что предложить',l.offer,true)+data('Заметки / история',l.notes,true)+data('Следующий контакт',l.nextFollowUp)+data('Первый контакт',l.firstContactAt)+data('Статус контакта',l.contactStatus)+'</div>'+
+  '<div class="mobile-lead-actions">'+(sourceUrl?link('Перейти к источнику',sourceUrl,'↗'):'')+'<button class="btn small" onclick="leadWorkspace('+id+')">Полная карточка</button><button class="btn small" onclick="editLead('+id+')">Редактировать</button></div></div>';
+  return '<article class="mobile-lead-card" style="animation-delay:'+Math.min(n*18,180)+'ms">'+main+'</article>';
+ }).join('');
+ host.innerHTML=count+'<div class="mobile-lead-list">'+(cards||'<div class="empty">Ничего не найдено</div>')+'</div>';
+ host.querySelectorAll('.lead-detail-toggle').forEach(btn=>btn.addEventListener('click',()=>{const card=btn.closest('.mobile-lead-card'),expanded=card.classList.toggle('expanded');btn.setAttribute('aria-expanded',String(expanded));btn.textContent=expanded?'Свернуть подробности':'Все данные и предложение'}));
+ if(typeof wireLeadSelection==='function')wireLeadSelection();
+}
+function filtered(){
+ const q=(document.getElementById('leadSearch')?.value||'').toLowerCase().trim(),s=document.getElementById('leadStage')?.value||'',c=document.getElementById('leadCategory')?.value||'',p=document.getElementById('leadPriority')?.value||'';
+ const rows=db.leads.filter(l=>(!q||Object.values(l).join(' ').toLowerCase().includes(q))&&(!s||l.stage===s)&&(!c||l.category===c)&&(!p||l.priority===p));
+ const host=document.getElementById('leadTable');if(!host)return;
+ if(window.matchMedia('(max-width:760px)').matches)renderCards(rows);
+ else if(typeof window.renderLeadRows==='function')window.renderLeadRows();
+}
+window.renderLeadRows=filtered;
+const oldRender=window.render;
+window.render=function(p){oldRender(p);if(p==='leads'){const s=document.getElementById('leadSearch');if(s)s.oninput=filtered;['leadStage','leadCategory','leadPriority'].forEach(id=>{const x=document.getElementById(id);if(x)x.onchange=filtered});if(window.matchMedia('(max-width:760px)').matches)filtered()}};
+window.addEventListener('resize',()=>{if(typeof currentPage!=='undefined'&&currentPage==='leads')filtered()});
 })();
 </script></body></html>
