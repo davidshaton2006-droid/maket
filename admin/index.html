@@ -760,6 +760,7 @@ if(typeof originalSetPage==='function'){
 </script><script>
 (function(){
 const root=document.getElementById('content');
+const desktopRenderLeadRows=window.renderLeadRows;
 function safe(v){return String(v??'').trim()}
 function esc(v){return typeof escHtml==='function'?escHtml(safe(v)):safe(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function url(v){let s=safe(v);if(!s)return '';return /^https?:\/\//i.test(s)?s:'https://'+s}
@@ -790,14 +791,14 @@ function renderCards(rows){
  }).join('');
  host.innerHTML=count+'<div class="mobile-lead-list">'+(cards||'<div class="empty">Ничего не найдено</div>')+'</div>';
  host.querySelectorAll('.lead-detail-toggle').forEach(btn=>btn.addEventListener('click',()=>{const card=btn.closest('.mobile-lead-card'),expanded=card.classList.toggle('expanded');btn.setAttribute('aria-expanded',String(expanded));btn.textContent=expanded?'Свернуть подробности':'Все данные и предложение'}));
- if(typeof wireLeadSelection==='function')wireLeadSelection();
+ host.querySelectorAll('.leadPick').forEach(box=>box.addEventListener('change',()=>{if(typeof selectedLeadIds!=='undefined'){if(box.checked)selectedLeadIds.add(box.value);else selectedLeadIds.delete(box.value)}}));
 }
 function filtered(){
  const q=(document.getElementById('leadSearch')?.value||'').toLowerCase().trim(),s=document.getElementById('leadStage')?.value||'',c=document.getElementById('leadCategory')?.value||'',p=document.getElementById('leadPriority')?.value||'';
  const rows=db.leads.filter(l=>(!q||Object.values(l).join(' ').toLowerCase().includes(q))&&(!s||l.stage===s)&&(!c||l.category===c)&&(!p||l.priority===p));
  const host=document.getElementById('leadTable');if(!host)return;
  if(window.matchMedia('(max-width:760px)').matches)renderCards(rows);
- else if(typeof window.renderLeadRows==='function')window.renderLeadRows();
+ else if(typeof desktopRenderLeadRows==='function')desktopRenderLeadRows();
 }
 window.renderLeadRows=filtered;
 const oldRender=window.render;
