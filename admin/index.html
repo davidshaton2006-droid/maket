@@ -71,7 +71,7 @@ body.dark .btn{background:#1c2920;color:#e7eee9;border-color:#344239}body.dark .
 @media(max-width:390px){.cards{grid-template-columns:1fr 1fr}.metric{padding:12px}.metric .value{font-size:23px}.topright{gap:4px}.topright .btn.primary{padding:8px 10px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></head>
-<body><section class="gate" id="pinGate"><div class="gatebox"><div class="gatebrand">WORKSPACE / PRIVATE AREA</div><h1>Вход в админ-панель</h1><p>Введите четырёхзначный PIN-код, чтобы открыть рабочий кабинет.</p><form id="pinForm"><input class="pin" id="pinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" autocomplete="off" required><button class="gatebtn" type="submit">Войти в систему</button><div class="gateerror" id="pinError"></div></form><a class="gateback" href="../">← Вернуться на главную</a></div></section><div class="app">
+<body><section class="gate" id="pinGate"><div class="gatebox"><div class="gatebrand">WORKSPACE / CLOUD CRM</div><h1>Вход в рабочее пространство</h1><p>Войди в свой аккаунт, чтобы открыть общую базу на компьютере и телефоне.</p><form id="cloudAuthForm"><label style="display:block;text-align:left;color:#b1beb4;font-size:11px">Email<input id="cloudEmail" type="email" class="pin" style="letter-spacing:normal;font-size:14px;text-align:left" placeholder="you@example.com" autocomplete="username" required></label><label style="display:block;text-align:left;color:#b1beb4;font-size:11px">Пароль<input id="cloudPassword" type="password" class="pin" style="letter-spacing:normal;font-size:14px;text-align:left" placeholder="Не менее 8 символов" autocomplete="current-password" minlength="8" required></label><button class="gatebtn" id="cloudLoginBtn" type="submit">Войти</button><button class="gatebtn" id="cloudSignupBtn" type="button" style="margin-top:9px;background:linear-gradient(180deg,#526b59,#354b3c)">Создать аккаунт</button><div class="gateerror" id="cloudAuthError" style="height:auto;min-height:20px;margin-top:12px"></div><div id="cloudAuthStatus" style="font-size:11px;color:#b1beb4;line-height:1.6"></div></form><a class="gateback" href="../">← Вернуться на главную</a></div></section><div class="app">
 <aside class="side"><div class="logo">WORKSPACE <small>CLIENT ACQUISITION OS</small></div>
 <div class="navgroup"><div class="navlabel">Рабочее пространство</div>
 <button class="navbtn active" data-page="dashboard"><span>▦</span>Обзор</button><button class="navbtn" data-page="leads"><span>◉</span>База бизнесов</button><button class="navbtn" data-page="pipeline"><span>⇢</span>Сделки и продажи</button><button class="navbtn" data-page="campaigns"><span>✉</span>Рассылки</button><button class="navbtn" data-page="mockups"><span>▧</span>Макеты сайтов</button><button class="navbtn" data-page="tasks"><span>✓</span>Задачи</button>
@@ -81,6 +81,7 @@ body.dark .btn{background:#1c2920;color:#e7eee9;border-color:#344239}body.dark .
 <div class="modal" id="modal"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">Новая запись</h2><button class="x" onclick="closeModal()">×</button></div><div id="modalBody"></div><div class="modalactions" id="modalActions"></div></div></div>
 <input type="file" id="importFile" accept=".json,.csv,application/json,text/csv" hidden>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const KEY='workspace_crm_v1';
 const stages=['Новый','Исследован','Макет готов','Контакт установлен','Переговоры','Клиент','Отказ'];
@@ -163,11 +164,7 @@ function applyTheme(theme){
 applyTheme(localStorage.getItem(themeKey)||'light');
 document.getElementById('themeToggle')?.addEventListener('click',()=>applyTheme(document.body.classList.contains('dark')?'light':'dark'));
 render('dashboard');
-const PIN_HASH='9552e277ebcc7fa191292c6e900d94dfe6e837d8abf76a2da927d4530d2c8f69';
-async function verifyPin(value){const bytes=new TextEncoder().encode(value);const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('')===PIN_HASH;}
-function unlock(){document.body.classList.add('authorized');document.getElementById('pinGate').style.display='none';}
-if(sessionStorage.getItem('workspace_admin_unlocked')==='1')unlock();
-document.getElementById('pinForm').addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('pinInput');const error=document.getElementById('pinError');if(await verifyPin(input.value)){sessionStorage.setItem('workspace_admin_unlocked','1');unlock();}else{error.textContent='Неверный PIN-код. Попробуйте ещё раз.';input.value='';input.focus();}});
+// Authentication is handled by Supabase Auth in the cloud-sync module.
 </script><script>
 pages.knowledge='База знаний / AI-контекст';
 const baseRender=window.render;
@@ -551,5 +548,94 @@ window.importExcelLeads=async function(input){
 };
 const importInput=document.getElementById('excelFile');
 if(importInput)importInput.accept='.xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv';
+})();
+</script>
+<script>
+(function(){
+const SUPABASE_URL='https://khgquzlfglgtzknkoymg.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_rJGFksiI4I0YCUOGGF3-RQ_XJYmI_GH';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+window.crmSupabase=client;
+let cloudReady=false,activeUser=null,syncTimer=null,lastRemoteAt='',remoteApplying=false,channel=null;
+const status=(msg,kind='info')=>{const el=document.getElementById('cloudAuthStatus');if(el)el.textContent=msg;const top=document.getElementById('cloudSyncState');if(top){top.textContent=msg;top.dataset.state=kind}};
+function showError(e){const el=document.getElementById('cloudAuthError');if(el)el.textContent=e?.message||String(e)}
+function authVisible(){document.body.classList.remove('authorized');const gate=document.getElementById('pinGate');if(gate)gate.style.display='flex'}
+function appVisible(){document.body.classList.add('authorized');const gate=document.getElementById('pinGate');if(gate)gate.style.display='none'}
+function saveLocal(){localStorage.setItem(KEY,JSON.stringify(db))}
+const originalSave=save;
+save=function(){originalSave();if(cloudReady&&!remoteApplying)scheduleSync()};
+function scheduleSync(){clearTimeout(syncTimer);status('Есть несохранённые изменения…','pending');syncTimer=setTimeout(pushCloud,800)}
+async function pushCloud(){
+ if(!activeUser||!cloudReady)return;
+ try{
+  const payload=JSON.parse(JSON.stringify(db));
+  const {error}=await client.from('crm_workspace').upsert({user_id:activeUser.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error)throw error;
+  lastRemoteAt=new Date().toISOString();status('Синхронизировано с облаком','ok');
+ }catch(e){status('Ошибка облачной синхронизации: '+e.message,'error');console.error('CRM cloud sync failed',e)}
+}
+async function pullCloud(){
+ status('Загружаю облачную базу…');
+ const {data,error}=await client.from('crm_workspace').select('payload,updated_at').eq('user_id',activeUser.id).maybeSingle();
+ if(error)throw error;
+ if(data?.payload){
+  try{localStorage.setItem('workspace_crm_local_before_cloud_migration',JSON.stringify(db))}catch(e){}
+  db=data.payload;
+  if(!db.settings)db.settings={};
+  if(!Array.isArray(db.leads))db.leads=[];
+  saveLocal();lastRemoteAt=data.updated_at||new Date().toISOString();
+  status('Облачная база загружена','ok');
+ }else{
+  status('Переношу текущую базу этого устройства в облако…');
+  await pushCloud();
+ }
+ cloudReady=true;
+ render('dashboard');
+}
+function subscribe(){
+ if(channel)client.removeChannel(channel);
+ channel=client.channel('crm-workspace-'+activeUser.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'crm_workspace',filter:'user_id=eq.'+activeUser.id},payload=>{
+  const row=payload.new;if(!row?.payload||!row.updated_at||row.updated_at<=lastRemoteAt)return;
+  if(syncTimer){clearTimeout(syncTimer);syncTimer=null}
+  remoteApplying=true;
+  db=row.payload;saveLocal();lastRemoteAt=row.updated_at;remoteApplying=false;
+  render(typeof currentPage!=='undefined'?currentPage:'dashboard');
+  status('Получены изменения с другого устройства','ok');
+ }).subscribe();
+}
+async function finishLogin(session){
+ activeUser=session.user;appVisible();
+ try{await pullCloud();subscribe();addCloudControls();}catch(e){cloudReady=false;status('Не удалось подключить облачную базу: '+e.message,'error');showError('Вход выполнен, но CRM не получила доступ к таблице. Проверь SQL-настройку Supabase: '+e.message)}
+}
+function addCloudControls(){
+ const top=document.querySelector('.topright');if(!top||document.getElementById('cloudSyncState'))return;
+ const label=document.createElement('span');label.id='cloudSyncState';label.style.cssText='font-size:10px;color:#52735b;padding:0 6px';label.textContent='Облако подключено';top.prepend(label);
+ const btn=document.createElement('button');btn.className='btn';btn.textContent='Выйти';btn.onclick=async()=>{cloudReady=false;activeUser=null;if(channel)await client.removeChannel(channel);await client.auth.signOut();authVisible();status('Вы вышли из аккаунта')};top.append(btn);
+}
+async function signIn(signUp){
+ showError('');const email=document.getElementById('cloudEmail').value.trim(),password=document.getElementById('cloudPassword').value;
+ if(!email||password.length<8){showError('Укажи email и пароль не короче 8 символов.');return}
+ const btn=document.getElementById('cloudLoginBtn');btn.disabled=true;document.getElementById('cloudSignupBtn').disabled=true;
+ try{
+  if(signUp){
+   const {data,error}=await client.auth.signUp({email,password});if(error)throw error;
+   if(data.session)await finishLogin(data.session);
+   else status('Аккаунт создан. Подтверди email по ссылке из письма, затем войди.');
+  }else{
+   const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;
+   await finishLogin(data.session);
+  }
+ }catch(e){showError(e.message)}finally{btn.disabled=false;document.getElementById('cloudSignupBtn').disabled=false}
+}
+document.getElementById('cloudAuthForm').addEventListener('submit',e=>{e.preventDefault();signIn(false)});
+document.getElementById('cloudSignupBtn').addEventListener('click',()=>signIn(true));
+(async()=>{
+ try{
+  status('Проверяю авторизацию Supabase…');
+  const {data,error}=await client.auth.getSession();if(error)throw error;
+  if(data.session)await finishLogin(data.session);else authVisible();
+ }catch(e){authVisible();showError('Не удалось подключиться к Supabase: '+e.message)}
+ client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){cloudReady=false;activeUser=null;authVisible()}});
+})();
 })();
 </script></body></html>
