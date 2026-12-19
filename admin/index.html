@@ -778,7 +778,7 @@ function renderCards(rows){
   const site=link('Сайт',url(website),'↗');
   const sourceUrl=window.leadSourceFirstUrl?window.leadSourceFirstUrl(source):'';
   const sourceLink=window.leadSourceHtml?window.leadSourceHtml(source):(source?esc(source):'<span>Источник не указан</span>');
-  const main='<div class="mobile-lead-top"><div style="min-width:0"><div class="mobile-lead-name">'+esc(l.name||'Без названия')+'</div><div class="mobile-lead-sub">'+esc([l.category,l.city,l.address].filter(Boolean).join(' · '))+'</div></div><input class="leadPick" type="checkbox" aria-label="Выбрать '+esc(l.name)+'" value="'+esc(l.id)+'" '+(typeof selectedLeadIds!=='undefined'&&selectedLeadIds.has(String(l.id))?'checked':'')+'></div>'+
+  const main='<div class="mobile-lead-top"><div style="min-width:0"><div class="mobile-lead-name-row"><div class="mobile-lead-name">'+esc(l.name||'Без названия')+'</div><button class="btn small mobile-lead-copy" type="button" onclick="copyLeadName('+id+',this)">⧉</button></div><div class="mobile-lead-sub">'+esc([l.category,l.city,l.address].filter(Boolean).join(' · '))+'</div></div><input class="leadPick" type="checkbox" aria-label="Выбрать '+esc(l.name)+'" value="'+esc(l.id)+'" '+(typeof selectedLeadIds!=='undefined'&&selectedLeadIds.has(String(l.id))?'checked':'')+'></div>'+
   '<div class="mobile-lead-badges"><span class="tag">'+esc(stage)+'</span><span class="tag">'+esc(priority)+' приоритет</span><span class="tag">'+sc+'/100 потенциал</span></div>'+
   '<div class="mobile-lead-data">'+data('Телефон',phone)+data('Категория',l.category)+data('Город',l.city)+data('Рейтинг / отзывы',l.rating)+data('Email',email,true)+data('Адрес',l.address,true)+'</div>'+
   '<div class="mobile-lead-source"><b>Источник:</b> '+sourceLink+'</div>'+
