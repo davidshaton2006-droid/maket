@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Рабочий кабинет — CRM</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Рабочий кабинет — CRM</title>
 <style id="fernly-refresh">
 :root{--bg:#e9ebe9;--surface:#f5f6f5;--card:#fdfdfc;--ink:#131a15;--muted:#646d67;--line:#e3e7e4;--accent:#1d7347;--soft:#e8f2eb;--shadow:0 1px 2px rgb(19 26 21/.04),0 8px 24px -12px rgb(19 26 21/.10);--ease:cubic-bezier(.22,1,.36,1);color-scheme:light}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}
@@ -70,7 +70,80 @@ body.dark .btn{background:#1c2920;color:#e7eee9;border-color:#344239}body.dark .
 @media(max-width:760px){.app{display:block;padding:9px}.side{position:sticky;top:9px;z-index:30;height:auto;max-height:none;overflow:visible;border-radius:19px;padding:10px 11px;display:block;margin-bottom:10px}.logo{padding:5px 8px}.logo small,.navlabel,.sidefoot{display:none}.navgroup{display:flex;overflow-x:auto;margin-top:7px;gap:4px;scrollbar-width:none}.navbtn{width:auto;flex:none;white-space:nowrap;padding:9px 11px;border-radius:11px}.main{gap:9px}.top{top:9px;min-height:54px;border-radius:17px;padding:8px 11px}.topright{gap:5px}.topright .btn:not(.primary):not(.theme-toggle){display:none}.theme-toggle{width:35px;height:35px;min-height:35px}.crumb{font-size:10px}.content{padding:10px 1px 35px}.cards{gap:8px}.metric{padding:14px;border-radius:16px}.metric .value{font-size:25px}.metric .hint{font-size:9px}.pagehead{display:block;margin-bottom:16px}.pagehead>.btn{margin-top:12px}.pagehead h1{font-size:25px}.panel{padding:15px;border-radius:17px}.grid2{grid-template-columns:1fr;gap:9px}.formgrid,.split{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.board{grid-template-columns:repeat(5,220px)}.modal{padding:10px;align-items:flex-end}.modalbox{max-height:90vh;border-radius:23px 23px 16px 16px;padding:19px}.toolbar{gap:6px}.field.search{min-width:min(100%,220px);flex:1}}
 @media(max-width:390px){.cards{grid-template-columns:1fr 1fr}.metric{padding:12px}.metric .value{font-size:23px}.topright{gap:4px}.topright .btn.primary{padding:8px 10px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
-</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></head>
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style id="mobile-app-refresh">
+:root{--mobile-nav-h:68px}
+html,body{max-width:100%;overflow-x:hidden}
+button,.btn,.navbtn{ -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:760px){
+ body{overscroll-behavior-y:contain}
+ .app{display:block!important;min-height:100dvh;padding:0 12px calc(var(--mobile-nav-h) + env(safe-area-inset-bottom) + 22px)!important}
+ .side{display:none!important}
+ .main{gap:9px!important}
+ .top{top:0!important;margin:0 -12px;padding:10px 15px!important;min-height:62px!important;border-radius:0 0 19px 19px!important;border:0!important;border-bottom:1px solid var(--line)!important;background:color-mix(in srgb,var(--card) 90%,transparent)!important;box-shadow:0 8px 24px -22px #17251c66!important;backdrop-filter:blur(20px) saturate(1.3)!important}
+ .crumb{max-width:48%;font-size:11px!important;line-height:1.3}
+ .topright{gap:6px!important}
+ .topright #today{display:none}
+ .topright .btn.primary{min-height:38px;padding:8px 12px;font-size:10px}
+ .topright .theme-toggle{width:37px;height:37px;min-height:37px}
+ .content{padding:17px 0 28px!important}
+ .pagehead{display:flex!important;align-items:flex-start;gap:12px!important;margin-bottom:17px!important}
+ .pagehead h1{font-size:clamp(23px,6vw,29px)!important;letter-spacing:-.055em!important}
+ .pagehead .sub{font-size:11px!important;max-width:52ch}
+ .pagehead>.btn{margin-top:0!important;flex:none}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-bottom:12px}
+ .metric{padding:15px 14px!important;border-radius:17px!important;min-height:112px}
+ .metric .label{font-size:9px!important;line-height:1.35}
+ .metric .value{font-size:clamp(23px,6vw,29px)!important;margin:8px 0 2px!important}
+ .metric .hint{font-size:9px!important}
+ .grid2{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ .panel{padding:16px!important;border-radius:18px!important}
+ .panelhead{align-items:flex-start!important;flex-wrap:wrap}
+ .tablewrap{margin:0 -4px;max-width:calc(100% + 8px);overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+ table{min-width:620px}
+ th,td{padding:11px 9px!important;font-size:10px!important}
+ .toolbar{display:flex;flex-wrap:wrap;gap:7px!important}
+ .toolbar .field,.toolbar select,.toolbar input{min-width:0;max-width:100%;flex:1 1 140px}
+ .field.search{min-width:0!important;width:100%;flex:1 1 100%!important}
+ .formgrid,.split{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .formgrid .full{grid-column:1!important}
+ .formgrid input,.formgrid select,.formgrid textarea,.field,input,select,textarea{font-size:16px!important;min-height:44px}
+ .formgrid textarea,textarea{min-height:110px}
+ .board{grid-template-columns:repeat(5,minmax(245px,1fr))!important;overflow-x:auto!important;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+ .lane{scroll-snap-align:start}
+ .modal{align-items:flex-end!important;padding:0!important}
+ .modalbox{width:100%!important;max-height:92dvh!important;max-height:92vh!important;border-radius:24px 24px 0 0!important;padding:20px 17px calc(18px + env(safe-area-inset-bottom))!important;overflow:auto!important}
+ .modalbox:before{content:"";display:block;width:38px;height:4px;border-radius:9px;background:#aeb8b0;margin:-8px auto 16px}
+ .modalactions{position:sticky;bottom:-20px;background:var(--card);padding:12px 0 max(5px,env(safe-area-inset-bottom));flex-wrap:wrap}
+ .mobile-bottom-nav{position:fixed;z-index:80;left:10px;right:10px;bottom:max(9px,env(safe-area-inset-bottom));height:64px;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:5px 7px;border:1px solid #ffffffa8;border-radius:21px;background:color-mix(in srgb,var(--card) 90%,transparent);box-shadow:0 14px 40px -17px #10201755,0 2px 8px #10201712;backdrop-filter:blur(22px) saturate(1.4)}
+ .mobile-bottom-nav .navbtn{height:52px;min-width:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:5px 2px!important;border-radius:14px!important;color:var(--muted)!important;background:transparent!important;box-shadow:none!important;font-size:9px!important;font-weight:700!important;white-space:nowrap}
+ .mobile-bottom-nav .navbtn span:first-child{width:auto!important;font-size:17px!important;line-height:1.15}
+ .mobile-bottom-nav .navbtn.active{color:#1d7347!important;background:#e8f2eb!important;box-shadow:inset 0 0 0 1px #1d734714!important}
+ .mobile-bottom-nav .navbtn:before{display:none!important}
+ .mobile-more{border:0;background:transparent;color:var(--muted);font:inherit;font-size:9px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;border-radius:14px}
+ .mobile-more .more-icon{font-size:18px;line-height:1.15}
+ .mobile-more.active{color:#1d7347;background:#e8f2eb}
+ .mobile-more-sheet{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;background:#101b1480;backdrop-filter:blur(5px)}
+ .mobile-more-sheet.open{display:flex;animation:fyFade .2s ease both}
+ .mobile-more-panel{width:100%;padding:12px 16px calc(18px + env(safe-area-inset-bottom));border-radius:25px 25px 0 0;background:var(--card);box-shadow:0 -18px 50px #0002;animation:fyModal .32s var(--ease) both}
+ .mobile-more-handle{width:38px;height:4px;background:#b9c3bc;border-radius:9px;margin:0 auto 17px}
+ .mobile-more-title{font-size:15px;font-weight:800;margin:0 0 12px}
+ .mobile-more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .mobile-more-grid .navbtn{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink);font-size:10px;text-align:center;padding:8px 5px}
+ .mobile-more-grid .navbtn span:first-child{width:auto;font-size:19px}
+ .mobile-more-grid .navbtn.active{background:var(--soft);color:var(--accent)}
+ .mobile-more-close{width:100%;margin-top:12px;min-height:42px;border:0;border-radius:13px;background:var(--surface);color:var(--ink);font-weight:700}
+ .empty{padding:28px 14px}
+}
+@media(max-width:390px){
+ .app{padding-left:9px!important;padding-right:9px!important}
+ .top{margin-left:-9px;margin-right:-9px;padding-left:12px!important;padding-right:12px!important}
+ .cards{gap:7px!important}
+ .metric{padding:13px 11px!important}
+ .mobile-bottom-nav{left:7px;right:7px}
+}
+@media(min-width:761px){.mobile-bottom-nav,.mobile-more-sheet{display:none!important}}
+@media(prefers-reduced-motion:reduce){.mobile-more-panel{animation:none!important}}
+</style></head>
 <body><section class="gate" id="pinGate"><div class="gatebox">
 <div class="gatebrand">WORKSPACE / PRIVATE AREA</div>
 <div id="pinPanel"><h1>Вход в админ-панель</h1><p>Введите четырёхзначный PIN-код, чтобы открыть рабочее пространство.</p><form id="pinForm"><input class="pin" id="pinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" autocomplete="off" required><button class="gatebtn" type="submit">Войти в систему</button><div class="gateerror" id="pinError"></div></form></div>
@@ -82,6 +155,22 @@ body.dark .btn{background:#1c2920;color:#e7eee9;border-color:#344239}body.dark .
 </div><div class="navgroup"><div class="navlabel">Инструменты</div><button class="navbtn" data-page="templates"><span>▤</span>Шаблоны сообщений</button><button class="navbtn" data-page="analytics"><span>▥</span>Аналитика</button><button class="navbtn" data-page="knowledge"><span>✧</span>База знаний / AI</button><button class="navbtn" data-page="data"><span>⇅</span>Импорт и экспорт</button><button class="navbtn" data-page="settings"><span>⚙</span>Настройки и интеграции</button></div><div class="sidefoot">Локальный прототип · данные хранятся в этом браузере</div></aside>
 <div class="main"><header class="top"><div class="crumb" id="crumb">Рабочее пространство / Обзор</div><div class="topright"><span class="muted" id="today"></span><button class="btn theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему">☾</button><button class="btn" onclick="exportJSON()">Экспорт резервной копии</button><button class="btn primary" onclick="openLead()">+ Новый бизнес</button></div></header>
 <div class="content" id="content"></div></div></div>
+<nav class="mobile-bottom-nav" aria-label="Основная навигация">
+<button class="navbtn active" data-page="dashboard"><span>▦</span>Обзор</button>
+<button class="navbtn" data-page="leads"><span>◉</span>Бизнесы</button>
+<button class="navbtn" data-page="campaigns"><span>✉</span>Рассылки</button>
+<button class="navbtn" data-page="tasks"><span>✓</span>Задачи</button>
+<button class="mobile-more" id="mobileMoreButton" type="button" aria-expanded="false"><span class="more-icon">•••</span>Ещё</button>
+</nav>
+<div class="mobile-more-sheet" id="mobileMoreSheet" aria-hidden="true"><div class="mobile-more-panel"><div class="mobile-more-handle"></div><h2 class="mobile-more-title">Все разделы</h2><div class="mobile-more-grid">
+<button class="navbtn" data-page="pipeline"><span>⇢</span>Сделки</button>
+<button class="navbtn" data-page="mockups"><span>▧</span>Макеты</button>
+<button class="navbtn" data-page="templates"><span>▤</span>Шаблоны</button>
+<button class="navbtn" data-page="analytics"><span>▥</span>Аналитика</button>
+<button class="navbtn" data-page="knowledge"><span>✧</span>База знаний</button>
+<button class="navbtn" data-page="data"><span>⇅</span>Импорт / экспорт</button>
+<button class="navbtn" data-page="settings"><span>⚙</span>Настройки</button>
+</div><button class="mobile-more-close" id="mobileMoreClose" type="button">Закрыть</button></div></div>
 <div class="modal" id="modal"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">Новая запись</h2><button class="x" onclick="closeModal()">×</button></div><div id="modalBody"></div><div class="modalactions" id="modalActions"></div></div></div>
 <input type="file" id="importFile" accept=".json,.csv,application/json,text/csv" hidden>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -619,4 +708,20 @@ el('pinForm').addEventListener('submit',async e=>{e.preventDefault();const input
 el('cloudAuthForm').addEventListener('submit',e=>{e.preventDefault();loginCloud()});
 el('backToPin').addEventListener('click',showPin);
 (async()=>{showPin();try{const {data,error}=await client.auth.getSession();if(error)throw error;if(sessionStorage.getItem('workspace_admin_unlocked')==='1'){if(data.session)await finishLogin(data.session);else showPin()}}catch(e){showPin();console.error('Supabase session check failed',e)}client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){cloudReady=false;activeUser=null;showPin()}})})();
-})();</script></body></html>
+})();</script><script>
+(function(){
+const sheet=document.getElementById('mobileMoreSheet'),more=document.getElementById('mobileMoreButton');
+function closeMore(){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');more.setAttribute('aria-expanded','false');more.classList.remove('active')}
+function openMore(){sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');more.setAttribute('aria-expanded','true')}
+more.addEventListener('click',openMore);
+document.getElementById('mobileMoreClose').addEventListener('click',closeMore);
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeMore()});
+sheet.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',closeMore));
+document.querySelectorAll('.mobile-bottom-nav .navbtn').forEach(b=>b.addEventListener('click',closeMore));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMore()});
+const originalSetPage=window.setPage;
+if(typeof originalSetPage==='function'){
+ window.setPage=function(p){originalSetPage(p);const primary=['dashboard','leads','campaigns','tasks'];more.classList.toggle('active',!primary.includes(p));};
+}
+})();
+</script></body></html>
