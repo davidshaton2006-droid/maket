@@ -210,6 +210,13 @@ function exportCSV(){let cols=['name','category','city','address','phone','email
 function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 function downloadTemplate(){download('business-import-template.csv','\ufeffname;category;city;address;phone;email;website;social;source;rating;reason;offer;stage;priority;notes\nПример компании;Автосервис;Краснодар;;;;;Яндекс Карты;;Подходит для предложения сайта;Сайт компании;Новый;Средний;Замените пример своими данными','text/csv;charset=utf-8')}
 document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;let text=await f.text();try{if(f.name.endsWith('.json')){let x=JSON.parse(text);if(!x.leads)throw Error('В JSON не найдена база leads');if(confirm('Заменить текущую базу полной резервной копией?')){db=x;save();
+
+render('dashboard');alert('Резервная копия восстановлена')}}else{let lines=text.replace(/^\ufeff/,'').split(/\r?\n/).filter(Boolean);let parse=line=>{let out=[],cur='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'){cur+='"';i++}else if(c==='"')q=!q;else if((c===';'||c===',')&&!q){out.push(cur);cur=''}else cur+=c}out.push(cur);return out};let headers=parse(lines.shift()).map(x=>x.trim());let count=0;lines.forEach(line=>{let a=parse(line),o={id:id(),stage:'Новый',priority:'Средний',created:new Date().toISOString()};headers.forEach((h,i)=>o[h]=a[i]||'');if(o.name){db.leads.push(o);count++}});save();render('leads');alert('Добавлено организаций: '+count)}}catch(err){alert('Не удалось импортировать файл: '+err.message)}e.target.value=''});
+function saveSettings(){db.settings.businessName=val('settingName');db.settings.defaultCity=val('settingCity');save();alert('Настройки сохранены')}
+let currentPage='dashboard';const oldRender=render;render=function(p){currentPage=p||currentPage;oldRender(currentPage)};
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
+document.getElementById('today').textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long'}).format(new Date());
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 const themeKey='workspace_crm_theme';
 function applyTheme(theme){
   document.body.classList.toggle('dark',theme==='dark');
@@ -219,13 +226,6 @@ function applyTheme(theme){
 }
 applyTheme(localStorage.getItem(themeKey)||'light');
 document.getElementById('themeToggle')?.addEventListener('click',()=>applyTheme(document.body.classList.contains('dark')?'light':'dark'));
-
-render('dashboard');alert('Резервная копия восстановлена')}}else{let lines=text.replace(/^\ufeff/,'').split(/\r?\n/).filter(Boolean);let parse=line=>{let out=[],cur='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'){cur+='"';i++}else if(c==='"')q=!q;else if((c===';'||c===',')&&!q){out.push(cur);cur=''}else cur+=c}out.push(cur);return out};let headers=parse(lines.shift()).map(x=>x.trim());let count=0;lines.forEach(line=>{let a=parse(line),o={id:id(),stage:'Новый',priority:'Средний',created:new Date().toISOString()};headers.forEach((h,i)=>o[h]=a[i]||'');if(o.name){db.leads.push(o);count++}});save();render('leads');alert('Добавлено организаций: '+count)}}catch(err){alert('Не удалось импортировать файл: '+err.message)}e.target.value=''});
-function saveSettings(){db.settings.businessName=val('settingName');db.settings.defaultCity=val('settingCity');save();alert('Настройки сохранены')}
-let currentPage='dashboard';const oldRender=render;render=function(p){currentPage=p||currentPage;oldRender(currentPage)};
-document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
-document.getElementById('today').textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long'}).format(new Date());
-document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 render('dashboard');
 const PIN_HASH='9552e277ebcc7fa191292c6e900d94dfe6e837d8abf76a2da927d4530d2c8f69';
 async function verifyPin(value){const bytes=new TextEncoder().encode(value);const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('')===PIN_HASH;}
