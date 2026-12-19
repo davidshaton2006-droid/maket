@@ -410,4 +410,77 @@ window.importExcelLeads=async function(input){
  input.value='';
 };
 })();
+</script><script>
+(function(){
+function keyName(s){return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"'`.,]/g,'').replace(/[^a-zа-я0-9]/gi,'')}
+function cellText(v){return v===null||v===undefined?'':String(v).trim()}
+function pickHeader(headers,tests){return headers.findIndex(h=>tests.includes(keyName(h)))}
+window.importExcelLeads=async function(input){
+ const file=input&&input.files&&input.files[0];if(!file)return;
+ const out=document.getElementById('excelResult');
+ const show=s=>{if(out)out.innerHTML=s};
+ show('<div class="notice">Читаю книгу Excel и ищу лист с организациями…</div>');
+ try{
+  if(!window.XLSX)throw new Error('Библиотека Excel не загрузилась. Обнови страницу с Ctrl + F5.');
+  const book=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+  let chosen=null,chosenName='',headers=null,headerRow=-1;
+  for(const sheetName of book.SheetNames){
+   const matrix=XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,defval:'',raw:false});
+   for(let ri=0;ri<Math.min(matrix.length,40);ri++){
+    const hs=matrix[ri].map(cellText);
+    if(pickHeader(hs,['организация','название','названиеорганизации','компания','бизнес','наименование'])>=0){
+     chosen=matrix;chosenName=sheetName;headers=hs;headerRow=ri;break;
+    }
+   }
+   if(chosen)break;
+  }
+  if(!chosen)throw new Error('Не нашёл колонку «Организация» ни на одном листе. Проверь заголовки таблицы.');
+  const ix={
+   name:pickHeader(headers,['организация','название','названиеорганизации','компания','бизнес','наименование']),
+   source:headers.findIndex(h=>keyName(h).startsWith('источник')),
+   contact:pickHeader(headers,['контакт','телефон','номер телефона']),
+   reason:headers.findIndex(h=>keyName(h).startsWith('почему')),
+   offer:headers.findIndex(h=>keyName(h).startsWith('чтоикакпредложить')||keyName(h)==='предложение'),
+   verification:headers.findIndex(h=>keyName(h).startsWith('статуспроверки')),
+   category:pickHeader(headers,['категория','ниша','сфера']),
+   city:pickHeader(headers,['город']),
+   website:pickHeader(headers,['сайт','вебсайт','website']),
+   phone:pickHeader(headers,['телефон','номер телефона'])
+  };
+  const existing=new Map();
+  (db.leads||[]).forEach(l=>{const k=keyName(l.name);if(k&&!existing.has(k))existing.set(k,l)});
+  let added=0,updated=0,skipped=0,empty=0;
+  const imported=[];
+  for(const row of chosen.slice(headerRow+1)){
+   const name=cellText(row[ix.name]);if(!name){empty++;continue}
+   const contact=ix.contact>=0?cellText(row[ix.contact]):'';
+   const phone=ix.phone>=0?cellText(row[ix.phone]):(contact.match(/(?:\+?\d[\d\s()\-]{7,}\d)/)||[])[0]||'';
+   const email=(contact.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)||[])[0]||'';
+   const source=ix.source>=0?cellText(row[ix.source]):file.name;
+   const obj={
+    name,category:ix.category>=0?cellText(row[ix.category]):'',
+    city:ix.city>=0?cellText(row[ix.city]):(db.settings?.defaultCity||'Краснодар'),
+    phone,email,website:ix.website>=0?cellText(row[ix.website]):'',
+    source,reason:ix.reason>=0?cellText(row[ix.reason]):'',
+    offer:ix.offer>=0?cellText(row[ix.offer]):'',
+    notes:ix.verification>=0?'Статус проверки при импорте: '+cellText(row[ix.verification]):'',
+    stage:'Новый',priority:'Средний',created:new Date().toISOString()
+   };
+   const old=existing.get(keyName(name));
+   if(old){
+    let changed=false;
+    ['category','city','phone','email','website','source','reason','offer','notes'].forEach(k=>{if(obj[k]&&!old[k]){old[k]=obj[k];changed=true}});
+    if(changed){old.updated=new Date().toISOString();updated++}else skipped++;
+   }else{
+    obj.id=id();db.leads.push(obj);existing.set(keyName(name),obj);added++;imported.push(obj);
+   }
+  }
+  if(added||updated){save();render('leads')}
+  show('<div class="notice"><b>Импорт завершён: лист «'+esc(chosenName)+'».</b><br>Строк с организациями: '+(added+updated+skipped)+'<br><b>Добавлено новых организаций: '+added+'</b><br>Обновлено существующих карточек: '+updated+'<br>Уже были в базе без новых данных: '+skipped+'<br>Пустых строк пропущено: '+empty+'</div><p class="sub">Колонки распознаны по заголовкам: организация, источник, контакт, причина добавления, предложение и статус проверки.</p>');
+ }catch(e){show('<div class="notice" style="border-color:#d66"><b>Импорт не выполнен</b><br>'+esc(e.message)+'</div>')}
+ input.value='';
+};
+const importInput=document.getElementById('excelFile');
+if(importInput)importInput.accept='.xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv';
+})();
 </script></body></html>
