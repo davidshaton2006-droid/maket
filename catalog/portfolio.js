@@ -23,6 +23,18 @@ window.workspacePortfolio = [
     "fg": "#1645ad"
   },
   {
+    "name": "Проинструменты24",
+    "type": "Прокат инструмента · Краснодар",
+    "status": "Готов",
+    "notes": "Каталог с фильтрами, расчётом аренды и пошаговой подготовкой запроса.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/proinstrumenty24.html",
+    "image": "https://davidshaton2006-droid.github.io/maket/catalog/proinstrumenty24-cover.webp",
+    "glyph": "ПИ24.",
+    "bg": "#36212a",
+    "fg": "#ffffff"
+  },
+  {
     "name": "SplitGrade",
     "type": "Климатические услуги · Краснодар",
     "status": "Готов",
