@@ -23,6 +23,18 @@ window.workspacePortfolio = [
     "fg": "#1645ad"
   },
   {
+    "name": "Do Posle",
+    "type": "Реставрация обуви и кожи · Краснодар",
+    "status": "Готов",
+    "notes": "Интерактивная галерея до и после, прайс и демо-оценка по фото.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/do-posle.html",
+    "image": "https://davidshaton2006-droid.github.io/maket/catalog/do-posle-cover.webp",
+    "glyph": "DO/P",
+    "bg": "#29221e",
+    "fg": "#ffffff"
+  },
+  {
     "name": "Проинструменты24",
     "type": "Прокат инструмента · Краснодар",
     "status": "Готов",
