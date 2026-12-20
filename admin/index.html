@@ -176,7 +176,12 @@ button,.btn,.navbtn{ -webkit-tap-highlight-color:transparent;touch-action:manipu
 }
 @keyframes leadCardIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.mobile-lead-card{animation:none}}
-</style><style id="lead-source-copy-style">.lead-source-link{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}.mobile-lead-name-row{display:flex;align-items:flex-start;gap:7px;min-width:0}.mobile-lead-name-row .mobile-lead-name{flex:1}.mobile-lead-copy{flex:0 0 auto;min-height:31px!important;padding:4px 8px!important;font-size:10px!important}</style></head>
+</style><style id="lead-source-copy-style">.lead-source-link{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}.mobile-lead-name-row{display:flex;align-items:flex-start;gap:7px;min-width:0}.mobile-lead-name-row .mobile-lead-name{flex:1}.mobile-lead-copy{flex:0 0 auto;min-height:31px!important;padding:4px 8px!important;font-size:10px!important}</style><style id="portfolio-style">
+#portfolioShortcut{white-space:nowrap}#workspace-portfolio{margin-bottom:16px}.workspace-project-tools{display:flex;align-items:end;gap:9px;flex-wrap:wrap;margin:12px 0}.workspace-project-tools label{display:grid;gap:3px;font-size:12px;color:var(--muted)}.workspace-project-tools input,.workspace-project-tools select{min-height:36px}.workspace-project-tools input{max-width:100%}.workspace-project-count{margin-left:auto;color:var(--muted);font-size:12px}.workspace-project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.workspace-project{min-width:0;border:1px solid var(--line,#dfe6e2);background:var(--surface,#fff);border-radius:11px;overflow:hidden;display:flex;flex-direction:column}.workspace-project-visual{height:82px;display:grid;place-items:center;text-align:center;overflow:hidden;font-size:clamp(20px,3vw,32px);font-weight:900;letter-spacing:-.04em;padding:0 6px}.workspace-project-visual img{width:100%;height:100%;object-fit:cover}.workspace-project-body{padding:10px;display:flex;flex-direction:column;align-items:flex-start;flex:1;gap:6px;min-width:0;overflow-wrap:anywhere}.workspace-project-body b{font-size:14px}.workspace-project-body p{margin:0 0 3px;color:var(--muted);font-size:12px}.workspace-project-body .btn{margin-top:auto}#workspace-portfolio [role="status"]{font-variant-numeric:tabular-nums}.workspace-crm-title{margin:18px 0 9px;font-size:16px}
+@media(max-width:890px){.workspace-project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:470px){.workspace-project-grid{grid-template-columns:1fr}#portfolioShortcut{display:none!important}.workspace-project-count{margin-left:0}}
+@media(prefers-color-scheme:dark){.workspace-project{background:var(--panel,var(--bg,#18221d))}}
+</style></head>
 <body><section class="gate" id="pinGate"><div class="gatebox">
 <div class="gatebrand">WORKSPACE / PRIVATE AREA</div>
 <div id="pinPanel"><h1>Вход в админ-панель</h1><p>Введите четырёхзначный PIN-код, чтобы открыть рабочее пространство.</p><form id="pinForm"><input class="pin" id="pinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" autocomplete="off" required><button class="gatebtn" type="submit">Войти в систему</button><div class="gateerror" id="pinError"></div></form></div>
@@ -186,18 +191,18 @@ button,.btn,.navbtn{ -webkit-tap-highlight-color:transparent;touch-action:manipu
 <div class="navgroup"><div class="navlabel">Рабочее пространство</div>
 <button class="navbtn active" data-page="dashboard"><span>▦</span>Обзор</button><button class="navbtn" data-page="leads"><span>◉</span>База бизнесов</button><button class="navbtn" data-page="pipeline"><span>⇢</span>Сделки и продажи</button><button class="navbtn" data-page="campaigns"><span>✉</span>Рассылки</button><button class="navbtn" data-page="mockups"><span>▧</span>Макеты сайтов</button><button class="navbtn" data-page="tasks"><span>✓</span>Задачи</button>
 </div><div class="navgroup"><div class="navlabel">Инструменты</div><button class="navbtn" data-page="templates"><span>▤</span>Шаблоны сообщений</button><button class="navbtn" data-page="analytics"><span>▥</span>Аналитика</button><button class="navbtn" data-page="knowledge"><span>✧</span>База знаний / AI</button><button class="navbtn" data-page="data"><span>⇅</span>Импорт и экспорт</button><button class="navbtn" data-page="settings"><span>⚙</span>Настройки и интеграции</button></div><div class="sidefoot">Локальный прототип · данные хранятся в этом браузере</div></aside>
-<div class="main"><header class="top"><div class="crumb" id="crumb">Рабочее пространство / Обзор</div><div class="topright"><span class="muted" id="today"></span><button class="btn theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему">☾</button><button class="btn" onclick="exportJSON()">Экспорт резервной копии</button><button class="btn primary" onclick="openLead()">+ Новый бизнес</button></div></header>
+<div class="main"><header class="top"><div class="crumb" id="crumb">Рабочее пространство / Обзор</div><div class="topright"><button class="btn" type="button" id="portfolioShortcut">▧ Макеты</button><span class="muted" id="today"></span><button class="btn theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему">☾</button><button class="btn" onclick="exportJSON()">Экспорт резервной копии</button><button class="btn primary" onclick="openLead()">+ Новый бизнес</button></div></header>
 <div class="content" id="content"></div></div></div>
 <nav class="mobile-bottom-nav" aria-label="Основная навигация">
 <button class="navbtn active" data-page="dashboard"><span>▦</span>Обзор</button>
 <button class="navbtn" data-page="leads"><span>◉</span>Бизнесы</button>
 <button class="navbtn" data-page="campaigns"><span>✉</span>Рассылки</button>
-<button class="navbtn" data-page="tasks"><span>✓</span>Задачи</button>
+<button class="navbtn" data-page="mockups"><span>▧</span>Макеты</button>
 <button class="mobile-more" id="mobileMoreButton" type="button" aria-expanded="false"><span class="more-icon">•••</span>Ещё</button>
 </nav>
 <div class="mobile-more-sheet" id="mobileMoreSheet" aria-hidden="true"><div class="mobile-more-panel"><div class="mobile-more-handle"></div><h2 class="mobile-more-title">Все разделы</h2><div class="mobile-more-grid">
 <button class="navbtn" data-page="pipeline"><span>⇢</span>Сделки</button>
-<button class="navbtn" data-page="mockups"><span>▧</span>Макеты</button>
+<button class="navbtn" data-page="tasks"><span>✓</span>Задачи</button>
 <button class="navbtn" data-page="templates"><span>▤</span>Шаблоны</button>
 <button class="navbtn" data-page="analytics"><span>▥</span>Аналитика</button>
 <button class="navbtn" data-page="knowledge"><span>✧</span>База знаний</button>
@@ -755,7 +760,7 @@ document.querySelectorAll('.mobile-bottom-nav .navbtn').forEach(b=>b.addEventLis
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMore()});
 const originalSetPage=window.setPage;
 if(typeof originalSetPage==='function'){
- window.setPage=function(p){originalSetPage(p);const primary=['dashboard','leads','campaigns','tasks'];more.classList.toggle('active',!primary.includes(p));};
+ window.setPage=function(p){originalSetPage(p);const primary=['dashboard','leads','campaigns','mockups'];more.classList.toggle('active',!primary.includes(p));};
 }
 })();
 </script><script>
@@ -889,4 +894,55 @@ window.addEventListener('resize',()=>{if(typeof currentPage!=='undefined'&&curre
   ['mpSource','mpReference','mpComments'].forEach(id=>document.getElementById(id).addEventListener('input',update));update();
  };
 })();
-</script></body></html>
+</script><script src="../catalog/portfolio.js?v=1"></script>
+<script id="portfolio-ui">
+(function(){
+ const colors=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'';
+ const list=()=>Array.isArray(window.workspacePortfolio)?window.workspacePortfolio:[];
+ const permalink=String(new URL('../catalog/',location.href));
+ let term='',kind='';
+ const original=window.render;
+ if(typeof original!=='function')return;
+ function draw(section){
+  const grid=section.querySelector('[data-project-grid]'), count=section.querySelector('[data-project-count]');
+  const projects=list(), q=term.trim().toLowerCase();
+  const view=projects.filter(p=>(!kind||p.kind===kind)&&(!q||[p.name,p.type,p.notes].join(' ').toLowerCase().includes(q)));
+  count.textContent=view.length+' из '+projects.length;
+  grid.replaceChildren();
+  if(!view.length){
+   const msg=document.createElement('p');msg.className='sub';
+   msg.textContent=projects.length?'Проекты не найдены. Проверьте поисковый запрос.':'Не удалось загрузить список. Откройте общий каталог.';
+   grid.append(msg);return;
+  }
+  for(const p of view){
+   const card=document.createElement('article');card.className='workspace-project';
+   const image=document.createElement('div');image.className='workspace-project-visual';image.setAttribute('aria-hidden','true');
+   image.style.backgroundColor=colors(p.bg);image.style.color=colors(p.fg);image.textContent=p.glyph||'▧';
+   if(p.image&&p.image.startsWith('https://davidshaton2006-droid.github.io/')){
+    const photo=document.createElement('img');photo.src=p.image;photo.alt='';photo.loading='lazy';image.replaceChildren(photo);
+   }
+   const body=document.createElement('div');body.className='workspace-project-body';
+   const type=document.createElement('span');type.className='muted';type.textContent=p.kind==='own'?'Мой сайт':'Макет';
+   const title=document.createElement('b');title.textContent=p.name;
+   const desc=document.createElement('p');desc.textContent=p.type;
+   const link=document.createElement('a');link.className='btn small';link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Открыть сайт ↗';link.setAttribute('aria-label','Открыть сайт: '+p.name);
+   body.append(type,title,desc,link);card.append(image,body);grid.append(card);
+  }
+ }
+ function mount(){
+  const host=document.getElementById('content');if(!host||host.querySelector('#workspace-portfolio'))return;
+  const section=document.createElement('section');section.className='panel';section.id='workspace-portfolio';section.setAttribute('aria-labelledby','portfolio-title');
+  section.innerHTML='<div class="panelhead"><h3 id="portfolio-title">Опубликованные проекты</h3><a class="btn small" href="'+permalink+'" target="_blank" rel="noopener noreferrer">Общий каталог ↗</a></div><p class="sub">Сайты и макеты, которые можно открыть и показать клиенту.</p><div class="workspace-project-tools"><label>Поиск<input data-project-search class="field" placeholder="Название проекта"></label><label>Тип проекта<select data-project-kind class="field"><option value="">Все проекты</option><option value="own">Мои сайты</option><option value="mockup">Макеты</option></select></label><span class="workspace-project-count" data-project-count role="status"></span></div><div class="workspace-project-grid" data-project-grid></div>';
+  const search=section.querySelector('[data-project-search]'),select=section.querySelector('[data-project-kind]');
+  search.value=term;select.value=kind;
+  search.addEventListener('input',()=>{term=search.value;draw(section)});
+  select.addEventListener('change',()=>{kind=select.value;draw(section)});
+  const head=host.querySelector('.pagehead');if(head)head.after(section);else host.prepend(section);
+  const label=document.createElement('h2');label.className='workspace-crm-title';label.textContent='Рабочие записи CRM';section.after(label);
+  draw(section);
+ }
+ window.render=function(p){const result=original.apply(this,arguments);if(p==='mockups')mount();return result;};
+ document.getElementById('portfolioShortcut')?.addEventListener('click',()=>{if(typeof window.crmOpenPage==='function')window.crmOpenPage('mockups');else if(typeof window.setPage==='function')window.setPage('mockups');});
+})();
+</script>
+</body></html>
