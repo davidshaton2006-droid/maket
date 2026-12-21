@@ -167,5 +167,17 @@ window.workspacePortfolio = [
     "glyph": "БАЛАНС",
     "bg": "#28251f",
     "fg": "#e6c18a"
+  },
+  {
+    "name": "Супер Потолок",
+    "type": "Натяжные потолки · Краснодар",
+    "status": "Готов",
+    "notes": "Концепция сайта по референсу SplitGrade: каталог потолочных решений, фотогалерея из карточки организации, подбор услуг, этапы монтажа и демонстрационные формы.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/super-potolok.html",
+    "image": "https://avatars.mds.yandex.net/get-maps-adv-crm/3713455/2a00000180505877c074486a1b09a228c8ab/landing_background",
+    "glyph": "СП",
+    "bg": "#194baa",
+    "fg": "#ffffff"
   }
 ];
