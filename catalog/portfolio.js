@@ -179,5 +179,16 @@ window.workspacePortfolio = [
     "glyph": "СП",
     "bg": "#194baa",
     "fg": "#ffffff"
+  },
+  {
+    "name": "ФилоСофия Детейлинга",
+    "type": "Детейлинг-студия · Краснодар",
+    "status": "Готов",
+    "notes": "Двухстраничная концепция на основе Torque: каталог услуг, ориентиры цен, интерактивный расчёт, запись, реальные отзывы и контакты. Фотографии работ не подменены стоками.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/filosofija-detejlinga/",
+    "glyph": "ФД",
+    "bg": "#171c24",
+    "fg": "#e9bc7c"
   }
 ];
