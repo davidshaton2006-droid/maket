@@ -245,6 +245,12 @@ campaigns:[],mockups:[],tasks:[{id:1,title:'Проверить и заменит
 {id:2,name:'Повторное касание',channel:'WhatsApp / Telegram',subject:'',body:'Добрый день! Возвращаюсь к своему сообщению насчёт сайта для вашей компании. Могу отправить макет и коротко показать, какие задачи он решает. Будет удобно посмотреть?'},
 {id:3,name:'Отправка макета',channel:'Email',subject:'Идея сайта для вашей компании',body:'Здравствуйте!\n\nПодготовил демонстрационный вариант сайта для вашей компании. В нём собраны основные направления, контакты и сценарии обращения клиентов.\n\nПосмотреть макет: [ссылка]\n\nБуду рад обратной связи.'}],settings:{businessName:'',defaultCity:'Краснодар'}}); 
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||demo()}catch(e){db=demo()}
+if(!db.settings)db.settings={};
+if(db.settings.leadColumnsMigration!=='2026-12-21-v1'){
+  db.settings.leadOptionalColumns=[];
+  db.settings.leadColumnsMigration='2026-12-21-v1';
+  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
+}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));}
 function id(){return Math.max(0,...['leads','campaigns','mockups','tasks','templates'].flatMap(k=>db[k].map(x=>+x.id||0)))+1}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
