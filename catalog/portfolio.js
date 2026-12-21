@@ -163,7 +163,7 @@ window.workspacePortfolio = [
     "status": "Готов",
     "notes": "Полноценный сайт двух студий: цены, форматы занятий, подарочные сертификаты, отзывы и демонстрационная запись через WhatsApp.",
     "kind": "mockup",
-    "url": "https://davidshaton2006-droid.github.io/parsing/balans/",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/balans.html",
     "glyph": "БАЛАНС",
     "bg": "#28251f",
     "fg": "#e6c18a"
