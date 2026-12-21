@@ -59,6 +59,18 @@ window.workspacePortfolio = [
     "fg": "#d7f0ff"
   },
   {
+    "name": "Союз Климата",
+    "type": "Кондиционеры и вентиляция · Краснодар",
+    "status": "Готов",
+    "notes": "10-страничная концепция: каталог оборудования с фильтрами, калькулятор мощности, фото компании и демо-заявка.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/soyuz-klimata/",
+    "image": "https://davidshaton2006-droid.github.io/maket/catalog/soyuz-klimata/cover.webp",
+    "glyph": "СК",
+    "bg": "#13263a",
+    "fg": "#51cff5"
+  },
+  {
     "name": "SplitGrade",
     "type": "Климатические услуги · Краснодар",
     "status": "Готов",
