@@ -156,5 +156,16 @@ window.workspacePortfolio = [
     "glyph": "AMS.",
     "bg": "#204037",
     "fg": "#daf7ad"
+  },
+  {
+    "name": "Студия керамики «Баланс»",
+    "type": "Керамика и мастер-классы · Краснодар",
+    "status": "Готов",
+    "notes": "Полноценный сайт двух студий: цены, форматы занятий, подарочные сертификаты, отзывы и демонстрационная запись через WhatsApp.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/parsing/balans/",
+    "glyph": "БАЛАНС",
+    "bg": "#28251f",
+    "fg": "#e6c18a"
   }
 ];
