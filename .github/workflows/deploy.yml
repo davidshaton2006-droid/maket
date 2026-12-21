@@ -21,6 +21,14 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Validate CRM deployment payload
+        run: |
+          test -s admin/index.html
+          grep -q 'business-table-20261221-01' admin/index.html
+          grep -q 'function quickLeadStage' admin/index.html
+          grep -q 'function quickLeadComment' admin/index.html
+          grep -q 'function openLeadColumns' admin/index.html
+          echo "CRM payload validated: admin/index.html"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
