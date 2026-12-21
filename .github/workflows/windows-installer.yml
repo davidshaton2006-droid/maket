@@ -121,6 +121,40 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Consolidate duplicate release records after publishing
+        if: github.event_name != 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const releases = await github.paginate(github.rest.repos.listReleases, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 100
+            });
+            const byTag = new Map();
+            for (const release of releases) {
+              const items = byTag.get(release.tag_name) || [];
+              items.push(release);
+              byTag.set(release.tag_name, items);
+            }
+            for (const [tag, items] of byTag) {
+              if (items.length < 2) continue;
+              items.sort((a, b) => b.assets.length - a.assets.length ||
+                new Date(b.updated_at) - new Date(a.updated_at));
+              const keep = items[0];
+              core.info('Keeping release ' + keep.id + ' for ' + tag +
+                ' with ' + keep.assets.length + ' assets');
+              for (const duplicate of items.slice(1)) {
+                core.warning('Deleting duplicate release ' + duplicate.id +
+                  ' for ' + tag + ' with ' + duplicate.assets.length + ' assets');
+                await github.rest.repos.deleteRelease({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  release_id: duplicate.id
+                });
+              }
+            }
+
       - name: Build Windows x64 installer (validation only)
         if: github.event_name == 'pull_request'
         run: npm run dist:win -- --publish never
