@@ -1,4 +1,4 @@
-name: Build Windows installer
+name: Build and publish Windows installer
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ on:
       - ".github/workflows/windows-installer.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -26,13 +26,50 @@ jobs:
         with:
           node-version: 22
 
+      - name: Calculate next desktop release version
+        if: github.event_name != 'pull_request'
+        id: version
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let current = '1.0.0';
+            try {
+              const release = await github.rest.repos.getLatestRelease({
+                owner: context.repo.owner,
+                repo: context.repo.repo
+              });
+              current = release.data.tag_name.replace(/^v/, '');
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+            const parts = current.split('.').map(Number);
+            if (parts.length !== 3 || parts.some(Number.isNaN)) {
+              throw new Error('Latest release tag must use semantic versioning: ' + current);
+            }
+            parts[2] += 1;
+            const next = parts.join('.');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            pkg.version = next;
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+            core.setOutput('version', next);
+            core.info('Publishing desktop version ' + next);
+
       - name: Install packaging dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Build Windows x64 installer
-        run: npm run dist:win
+      - name: Build and publish Windows x64 release
+        if: github.event_name != 'pull_request'
+        run: npm run dist:win -- --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Upload installer
+      - name: Build Windows x64 installer (validation only)
+        if: github.event_name == 'pull_request'
+        run: npm run dist:win -- --publish never
+
+      - name: Upload installer for pull-request validation
+        if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: Maket-Workspace-Windows-Setup
