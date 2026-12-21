@@ -1005,7 +1005,7 @@ window.addEventListener('resize',()=>{if(typeof currentPage!=='undefined'&&curre
         '<td>'+esc(l.phone||l.email||'—')+'</td>'+
         '<td><select class="field" style="min-width:145px;padding:7px 10px" aria-label="Этап организации" onchange="quickLeadStage('+id+',this.value)">'+options(stages,l.stage||'Новый')+'</select></td>'+
         extra+
-        '<td>'+(l.mockupUrl?'<a class="btn small" href="'+esc(l.mockupUrl)+'" target="_blank" rel="noopener noreferrer">Макет ↗</a> ':'')+'<button class="btn small" type="button" onclick="editLead('+id+')">Открыть</button></td>'+
+        '<td><div class="business-row-actions"><button class="btn small business-create-mockup" type="button" onclick="openMockupPrompt('+id+')">Создать макет</button>'+(l.mockupUrl?'<a class="btn small" href="'+esc(l.mockupUrl)+'" target="_blank" rel="noopener noreferrer">Макет ↗</a> ':'')+'<button class="btn small" type="button" onclick="editLead('+id+')">Открыть</button></div></td>'+
       '</tr>';
     }).join('');
     host.innerHTML='<table class="business-table"><thead><tr><th>ОРГАНИЗАЦИЯ</th><th>КОНТАКТ</th><th>ЭТАП</th>'+extraHeads+'<th></th></tr></thead><tbody>'+body+'</tbody></table>'+(rows.length?'':'<div class="empty">Ничего не найдено</div>');
@@ -1048,7 +1048,7 @@ window.addEventListener('resize',()=>{if(typeof currentPage!=='undefined'&&curre
     }
   };
   window.renderLeadRows=renderBusinessRows;
-  const css='.business-name-cell{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.business-table td{vertical-align:middle}.business-table select{max-width:190px}@media(max-width:760px){.business-table{min-width:680px}.tablewrap{overflow-x:auto}.business-name-cell{min-width:190px}}';
+  const css='.business-name-cell{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.business-row-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.business-create-mockup{background:#21834b!important;border-color:#21834b!important;color:#fff!important;font-weight:700}.business-create-mockup:hover{background:#17683a!important;border-color:#17683a!important}.business-table td{vertical-align:middle}.business-table select{max-width:190px}@media(max-width:760px){.business-table{min-width:760px}.tablewrap{overflow-x:auto}.business-name-cell{min-width:190px}}';
   const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 })();
 </script>
