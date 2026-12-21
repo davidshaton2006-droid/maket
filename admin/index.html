@@ -1003,7 +1003,7 @@ window.addEventListener('resize',()=>{if(typeof currentPage!=='undefined'&&curre
       const id=Number(l.id);
       const extra=optional.map(k=>'<td>'+esc(k==='potential'?(l.potential??l.score??'—'):(l[k]||'—'))+'</td>').join('');
       return '<tr>'+
-        '<td><div class="business-name-cell"><b>'+esc(l.name||'Без названия')+'</b><button class="btn small" type="button" onclick="quickLeadComment('+id+')">＋ Комментарий</button></div><div class="muted">'+(window.leadSourceHtml?window.leadSourceHtml(l.source,l):esc(l.source||''))+'</div></td>'+
+        '<td><div class="business-name-cell"><b>'+esc(l.name||'Без названия')+'</b><button class="btn small business-mockup-link" type="button" onclick="quickLeadMockupLink('+id+')">↗ Ссылка макета</button></div><div class="muted">'+(window.leadSourceHtml?window.leadSourceHtml(l.source,l):esc(l.source||''))+'</div></td>'+
         '<td>'+esc(l.phone||l.email||'—')+'</td>'+
         '<td><select class="field" style="min-width:145px;padding:7px 10px" aria-label="Этап организации" onchange="quickLeadStage('+id+',this.value)">'+options(stages,l.stage||'Новый')+'</select></td>'+
         extra+
@@ -1016,13 +1016,27 @@ window.addEventListener('resize',()=>{if(typeof currentPage!=='undefined'&&curre
     const lead=db.leads.find(x=>Number(x.id)===Number(id)); if(!lead)return;
     lead.stage=stage; save(); renderBusinessRows();
   };
-  window.quickLeadComment=function(id){
+  window.quickLeadMockupLink=function(id){
     const lead=db.leads.find(x=>Number(x.id)===Number(id)); if(!lead)return;
-    const note=prompt('Комментарий для организации «'+lead.name+'»');
-    if(note===null || !note.trim())return;
-    const stamp=new Date().toLocaleString('ru-RU');
-    lead.notes=(lead.notes?lead.notes+'\n\n':'')+'['+stamp+'] '+note.trim();
-    save(); renderBusinessRows();
+    const entered=prompt('Вставь ссылку на готовый макет для организации «'+lead.name+'»',lead.mockupUrl||'');
+    if(entered===null)return;
+    const url=entered.trim();
+    if(!url)return alert('Вставь ссылку на макет.');
+    let parsed;try{parsed=new URL(url)}catch(e){return alert('Проверь ссылку. Нужен полный адрес, начинающийся с https:// или http://')}
+    if(!['http:','https:'].includes(parsed.protocol))return alert('Ссылка должна начинаться с https:// или http://');
+    lead.mockupUrl=parsed.href;
+    db.mockups=Array.isArray(db.mockups)?db.mockups:[];
+    let mockup=db.mockups.find(m=>Number(m.leadId)===Number(lead.id));
+    if(!mockup)mockup=db.mockups.find(m=>m.url===parsed.href);
+    if(mockup){
+      mockup.leadId=lead.id;mockup.name=mockup.name||('Макет — '+lead.name);
+      mockup.url=parsed.href;mockup.status=mockup.status||'Готов';
+      mockup.type=mockup.type||'Сайт компании';
+    }else{
+      db.mockups.push({id:Date.now(),name:'Макет — '+lead.name,leadId:lead.id,url:parsed.href,type:'Сайт компании',status:'Готов',date:new Date().toISOString().slice(0,10),notes:'Добавлен из раздела «База бизнесов».'});
+    }
+    save();renderBusinessRows();
+    alert('Ссылка сохранена. Макет привязан к организации «'+lead.name+'» и добавлен в раздел «Макеты сайтов».');
   };
   window.openLeadColumns=function(){
     const current=db.settings?.leadOptionalColumns||[];
@@ -1050,7 +1064,7 @@ window.addEventListener('resize',()=>{if(typeof currentPage!=='undefined'&&curre
     }
   };
   window.renderLeadRows=renderBusinessRows;
-  const css='.business-name-cell{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.business-row-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.business-create-mockup{background:#21834b!important;border-color:#21834b!important;color:#fff!important;font-weight:700}.business-create-mockup:hover{background:#17683a!important;border-color:#17683a!important}.business-table td{vertical-align:middle}.business-table select{max-width:190px}@media(max-width:760px){.business-table{min-width:760px}.tablewrap{overflow-x:auto}.business-name-cell{min-width:190px}}';
+  const css='.business-name-cell{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.business-mockup-link{color:#17683a!important;border-color:#a8cdb5!important;background:#edf7f0!important}.business-row-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.business-create-mockup{background:#21834b!important;border-color:#21834b!important;color:#fff!important;font-weight:700}.business-create-mockup:hover{background:#17683a!important;border-color:#17683a!important}.business-table td{vertical-align:middle}.business-table select{max-width:190px}@media(max-width:760px){.business-table{min-width:760px}.tablewrap{overflow-x:auto}.business-name-cell{min-width:190px}}';
   const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 })();
 </script>
