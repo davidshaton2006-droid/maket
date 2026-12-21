@@ -688,7 +688,7 @@ const SUPABASE_URL='https://khgquzlfglgtzknkoymg.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_rJGFksiI4I0YCUOGGF3-RQ_XJYmI_GH';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 window.crmSupabase=client;
-const PIN_HASH='9552e277ebcc7fa191292c6e900d94dfe6e837d8abf76a2da927d4530d2c8f69';
+const PIN_HASH='03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
 let cloudReady=false,activeUser=null,syncTimer=null,lastRemoteAt='',remoteApplying=false,channel=null;
 const el=id=>document.getElementById(id);
 const status=(msg,kind='info')=>{const auth=el('cloudAuthStatus');if(auth)auth.textContent=msg;const top=el('cloudSyncState');if(top){top.textContent=msg;top.dataset.state=kind}};
