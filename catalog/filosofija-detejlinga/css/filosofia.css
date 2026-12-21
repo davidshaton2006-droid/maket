@@ -57,3 +57,72 @@
  .tq-svc-detail-card{padding:16px!important}
 }
 @media(prefers-reduced-motion:reduce){.tq-gallery-tile>img.tq-photo{transition:none!important}}
+
+
+/* === Final visual pass: alignment, rhythm and compact approach section === */
+.tq-section .container{min-width:0}
+.tq-section .tq-shead{margin-bottom:34px}
+.tq-h2{max-width:780px}
+.tq-lead{line-height:1.65}
+.tq-services-grid,.tq-team-grid,.tq-gallery-grid,.tq-coupons,.tq-steps,.tq-stats{align-items:stretch}
+.tq-service,.tq-mechanic,.tq-coupon,.tq-step{height:100%;min-width:0}
+.tq-service{padding:21px}
+.tq-service p,.tq-mechanic p{line-height:1.55}
+.tq-mechanic{display:flex;flex-direction:column}
+.tq-mechanic h4{line-height:1.1}
+.tq-mechanic p{margin-top:9px}
+.tq-photo-note{font-weight:600;backdrop-filter:blur(8px)}
+.tq-approach{overflow:hidden}
+.tq-approach-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(34px,5vw,72px);align-items:center}
+.tq-approach-media{position:relative;min-width:0;padding:0 18px 22px 0}
+.tq-approach-photo{height:clamp(340px,40vw,500px);position:relative;overflow:hidden;border-radius:8px;background:#111820;border:1px solid #ffffff20}
+.tq-approach-photo:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.42));pointer-events:none}
+.tq-approach-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .6s ease}
+.tq-approach-photo:hover img{transform:scale(1.025)}
+.tq-approach-photo .tq-photo-note{position:absolute;left:15px;bottom:15px;z-index:2}
+.tq-approach-rating{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:13px 18px;background:#202832;border:1px solid #485361;border-left:3px solid var(--orange);box-shadow:0 12px 30px #0004}
+.tq-approach-rating b{font:700 29px/1 var(--display);color:var(--orange)}
+.tq-approach-rating span{max-width:120px;color:#d0d7e0;font-size:11px;line-height:1.3}
+.tq-approach-content{min-width:0}
+.tq-approach-content .tq-h2{margin-bottom:14px;max-width:620px}
+.tq-approach-content>.tq-lead{margin:0 0 25px;max-width:620px}
+.tq-approach-list{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;list-style:none;padding:0;margin:0 0 25px}
+.tq-approach-item{display:grid;grid-template-columns:34px minmax(0,1fr);gap:11px;align-items:start;padding:15px 0;border-top:1px solid #ffffff20;min-width:0}
+.tq-approach-icon{width:30px;height:30px;display:grid;place-items:center;color:var(--orange);background:#d9a45f14;border:1px solid #d9a45f44;border-radius:5px}
+.tq-approach-icon svg{width:16px;height:16px;display:block}
+.tq-approach-item h3{font:700 19px/1.1 var(--display);color:#fff;margin:1px 0 6px}
+.tq-approach-item p{font-size:13px;line-height:1.5;color:#b8c2ce;margin:0}
+.tq-approach-cta{margin-top:2px}
+.tq-why-grid{align-items:center}
+.tq-gallery-tile{border-radius:7px}
+.tq-gallery-tile>b{line-height:1.05}
+.tq-svc-detail-card{height:100%;display:flex;flex-direction:column}
+.tq-svc-photo{flex:none}
+.tq-svc-detail-card>.ico{flex:none}
+.tq-svc-detail-card>div:not(.ico){width:100%}
+.tq-svc-detail-card ul{margin-top:10px}
+.tq-svc-meta{margin-top:auto}
+.tq-footer-grid{align-items:start}
+@media(max-width:900px){
+ .tq-approach-grid{grid-template-columns:1fr;gap:34px}
+ .tq-approach-media{max-width:680px;width:100%;padding-right:14px}
+ .tq-approach-photo{height:clamp(280px,55vw,420px)}
+ .tq-approach-content .tq-h2{max-width:700px}
+}
+@media(max-width:600px){
+ .tq-section{padding:58px 0}
+ .tq-section .tq-shead{margin-bottom:25px}
+ .tq-approach-grid{gap:26px}
+ .tq-approach-media{padding:0 10px 16px 0}
+ .tq-approach-photo{height:260px}
+ .tq-approach-rating{padding:10px 13px;gap:8px}
+ .tq-approach-rating b{font-size:25px}
+ .tq-approach-list{grid-template-columns:1fr;gap:0;margin-bottom:20px}
+ .tq-approach-item{grid-template-columns:32px minmax(0,1fr);padding:13px 0}
+ .tq-approach-item h3{font-size:18px}
+ .tq-approach-item p{font-size:13px}
+ .tq-approach-cta{width:100%}
+ .tq-service{padding:17px}
+ .tq-gallery-tile{min-height:220px!important}
+}
+@media(prefers-reduced-motion:reduce){.tq-approach-photo img{transition:none}}
