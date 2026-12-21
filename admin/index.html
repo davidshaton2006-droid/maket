@@ -982,4 +982,74 @@ window.addEventListener('resize',()=>{if(typeof currentPage!=='undefined'&&curre
  document.getElementById('portfolioShortcut')?.addEventListener('click',()=>{if(typeof window.crmOpenPage==='function')window.crmOpenPage('mockups');else if(typeof window.setPage==='function')window.setPage('mockups');});
 })();
 </script>
+
+<script id="maket-business-table-final-override">
+(function(){
+  function renderBusinessRows(){
+    const host=document.getElementById('leadTable');
+    if(!host || typeof db==='undefined') return;
+    const search=(document.getElementById('leadSearch')?.value||'').trim().toLowerCase();
+    const stageFilter=document.getElementById('leadStage')?.value||'';
+    const rows=(db.leads||[]).filter(l=>
+      (!search || [l.name,l.phone,l.email,l.city,l.address,l.source].join(' ').toLowerCase().includes(search)) &&
+      (!stageFilter || l.stage===stageFilter)
+    );
+    const optional=(db.settings?.leadOptionalColumns||[]).filter(k=>['category','potential','priority'].includes(k));
+    const headers={category:'КАТЕГОРИЯ',potential:'ПОТЕНЦИАЛ',priority:'ПРИОРИТЕТ'};
+    const extraHeads=optional.map(k=>'<th>'+headers[k]+'</th>').join('');
+    const body=rows.map(l=>{
+      const id=Number(l.id);
+      const extra=optional.map(k=>'<td>'+esc(k==='potential'?(l.potential??l.score??'—'):(l[k]||'—'))+'</td>').join('');
+      return '<tr>'+
+        '<td><div class="business-name-cell"><b>'+esc(l.name||'Без названия')+'</b><button class="btn small" type="button" onclick="quickLeadComment('+id+')">＋ Комментарий</button></div><div class="muted">'+(window.leadSourceHtml?window.leadSourceHtml(l.source,l):esc(l.source||''))+'</div></td>'+
+        '<td>'+esc(l.phone||l.email||'—')+'</td>'+
+        '<td><select class="field" style="min-width:145px;padding:7px 10px" aria-label="Этап организации" onchange="quickLeadStage('+id+',this.value)">'+options(stages,l.stage||'Новый')+'</select></td>'+
+        extra+
+        '<td><button class="btn small" type="button" onclick="editLead('+id+')">Открыть</button></td>'+
+      '</tr>';
+    }).join('');
+    host.innerHTML='<table class="business-table"><thead><tr><th>ОРГАНИЗАЦИЯ</th><th>КОНТАКТ</th><th>ЭТАП</th>'+extraHeads+'<th></th></tr></thead><tbody>'+body+'</tbody></table>'+(rows.length?'':'<div class="empty">Ничего не найдено</div>');
+  }
+  window.quickLeadStage=function(id,stage){
+    const lead=db.leads.find(x=>Number(x.id)===Number(id)); if(!lead)return;
+    lead.stage=stage; save(); renderBusinessRows();
+  };
+  window.quickLeadComment=function(id){
+    const lead=db.leads.find(x=>Number(x.id)===Number(id)); if(!lead)return;
+    const note=prompt('Комментарий для организации «'+lead.name+'»');
+    if(note===null || !note.trim())return;
+    const stamp=new Date().toLocaleString('ru-RU');
+    lead.notes=(lead.notes?lead.notes+'\n\n':'')+'['+stamp+'] '+note.trim();
+    save(); renderBusinessRows();
+  };
+  window.openLeadColumns=function(){
+    const current=db.settings?.leadOptionalColumns||[];
+    const choices=[['category','Категория'],['potential','Потенциал'],['priority','Приоритет']];
+    modal('Дополнительные поля',
+      '<p class="sub">Выбери, какие дополнительные столбцы показывать в базе бизнесов.</p>'+
+      choices.map(([key,label])=>'<label style="display:flex;gap:10px;align-items:center;padding:12px 0"><input type="checkbox" class="maket-extra-col" value="'+key+'" '+(current.includes(key)?'checked':'')+'> '+label+'</label>').join(''),
+      'Применить',function(){
+        db.settings=db.settings||{};
+        db.settings.leadOptionalColumns=[...document.querySelectorAll('.maket-extra-col:checked')].map(x=>x.value);
+        save();closeModal();renderBusinessRows();
+      });
+  };
+  const oldRender=window.render;
+  window.render=function(page){
+    oldRender(page);
+    if(page==='leads'){
+      const toolbar=document.querySelector('#content .toolbar');
+      if(toolbar){
+        toolbar.innerHTML='<input class="field search" id="leadSearch" placeholder="Поиск по названию, городу, контакту…"><select class="field" id="leadStage"><option value="">Все этапы</option>'+options(stages,'')+'</select><button class="btn" type="button" onclick="openLeadColumns()">＋ Поля</button><button class="btn" type="button" onclick="exportCSV()">Экспорт CSV</button>';
+        document.getElementById('leadSearch').oninput=renderBusinessRows;
+        document.getElementById('leadStage').onchange=renderBusinessRows;
+      }
+      renderBusinessRows();
+    }
+  };
+  window.renderLeadRows=renderBusinessRows;
+  const css='.business-name-cell{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.business-table td{vertical-align:middle}.business-table select{max-width:190px}@media(max-width:760px){.business-table{min-width:680px}.tablewrap{overflow-x:auto}.business-name-cell{min-width:190px}}';
+  const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
+})();
+</script>
 </body></html>
