@@ -47,6 +47,18 @@ window.workspacePortfolio = [
     "fg": "#ffffff"
   },
   {
+    "name": "Супер Сплит",
+    "type": "Кондиционеры и климатические услуги · Краснодар",
+    "status": "Готов",
+    "notes": "10-страничная концепция: установка, чистка и ремонт, каталог с фильтрами, галерея и демо-заявка.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/super-split/",
+    "image": "https://davidshaton2006-droid.github.io/maket/catalog/super-split/cover.webp",
+    "glyph": "С.С.",
+    "bg": "#10151c",
+    "fg": "#d7f0ff"
+  },
+  {
     "name": "SplitGrade",
     "type": "Климатические услуги · Краснодар",
     "status": "Готов",
