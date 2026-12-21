@@ -1018,25 +1018,27 @@ window.addEventListener('resize',()=>{if(typeof currentPage!=='undefined'&&curre
   };
   window.quickLeadMockupLink=function(id){
     const lead=db.leads.find(x=>Number(x.id)===Number(id)); if(!lead)return;
-    const entered=prompt('Вставь ссылку на готовый макет для организации «'+lead.name+'»',lead.mockupUrl||'');
-    if(entered===null)return;
-    const url=entered.trim();
-    if(!url)return alert('Вставь ссылку на макет.');
-    let parsed;try{parsed=new URL(url)}catch(e){return alert('Проверь ссылку. Нужен полный адрес, начинающийся с https:// или http://')}
-    if(!['http:','https:'].includes(parsed.protocol))return alert('Ссылка должна начинаться с https:// или http://');
-    lead.mockupUrl=parsed.href;
-    db.mockups=Array.isArray(db.mockups)?db.mockups:[];
-    let mockup=db.mockups.find(m=>Number(m.leadId)===Number(lead.id));
-    if(!mockup)mockup=db.mockups.find(m=>m.url===parsed.href);
-    if(mockup){
-      mockup.leadId=lead.id;mockup.name=mockup.name||('Макет — '+lead.name);
-      mockup.url=parsed.href;mockup.status=mockup.status||'Готов';
-      mockup.type=mockup.type||'Сайт компании';
-    }else{
-      db.mockups.push({id:Date.now(),name:'Макет — '+lead.name,leadId:lead.id,url:parsed.href,type:'Сайт компании',status:'Готов',date:new Date().toISOString().slice(0,10),notes:'Добавлен из раздела «База бизнесов».'});
-    }
-    save();renderBusinessRows();
-    alert('Ссылка сохранена. Макет привязан к организации «'+lead.name+'» и добавлен в раздел «Макеты сайтов».');
+    const escValue=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const body='<div class="formgrid"><div class="full sub">Ссылка будет сохранена в карточке организации и привязана к её записи в разделе «Макеты сайтов».</div><label class="full">Организация<input value="'+escValue(lead.name)+'" disabled></label><label class="full">Ссылка на готовый макет<input id="businessMockupUrl" type="url" placeholder="https://..." value="'+escValue(lead.mockupUrl||'')+'" autocomplete="url"></label><div class="full sub">Вставь полный адрес опубликованного макета, начинающийся с https://</div></div>';
+    modal('Ссылка готового макета',body,'Сохранить ссылку',function(){
+      const entered=val('businessMockupUrl');
+      if(!entered){const el=document.getElementById('businessMockupUrl');if(el)el.focus();return alert('Вставь ссылку на макет.')}
+      let parsed;try{parsed=new URL(entered)}catch(e){return alert('Проверь ссылку. Укажи полный адрес, начинающийся с https:// или http://')}
+      if(!['http:','https:'].includes(parsed.protocol))return alert('Ссылка должна начинаться с https:// или http://');
+      lead.mockupUrl=parsed.href;
+      db.mockups=Array.isArray(db.mockups)?db.mockups:[];
+      let mockup=db.mockups.find(m=>Number(m.leadId)===Number(lead.id));
+      if(!mockup)mockup=db.mockups.find(m=>m.url===parsed.href);
+      if(mockup){
+        mockup.leadId=lead.id;mockup.name=mockup.name||('Макет — '+lead.name);
+        mockup.url=parsed.href;mockup.status='Готов';
+        mockup.type=mockup.type||'Сайт компании';
+      }else{
+        db.mockups.push({id:Date.now(),name:'Макет — '+lead.name,leadId:lead.id,url:parsed.href,type:'Сайт компании',status:'Готов',date:new Date().toISOString().slice(0,10),notes:'Добавлен из раздела «База бизнесов».'});
+      }
+      save();closeModal();renderBusinessRows();
+    });
+    setTimeout(()=>document.getElementById('businessMockupUrl')?.focus(),50);
   };
   window.openLeadColumns=function(){
     const current=db.settings?.leadOptionalColumns||[];
