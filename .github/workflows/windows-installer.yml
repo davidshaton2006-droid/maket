@@ -81,6 +81,37 @@ jobs:
               core.info('Created release tag ' + tag);
             }
 
+      - name: Remove duplicate GitHub releases for existing tags
+        if: github.event_name != 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const releases = await github.paginate(github.rest.repos.listReleases, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 100
+            });
+            const byTag = new Map();
+            for (const release of releases) {
+              const items = byTag.get(release.tag_name) || [];
+              items.push(release);
+              byTag.set(release.tag_name, items);
+            }
+            for (const [tag, items] of byTag) {
+              if (items.length < 2) continue;
+              // Keep the release with the most uploaded assets; on ties keep newest.
+              items.sort((a, b) => b.assets.length - a.assets.length ||
+                new Date(b.updated_at) - new Date(a.updated_at));
+              for (const duplicate of items.slice(1)) {
+                core.warning('Deleting duplicate release record ' + duplicate.id + ' for ' + tag);
+                await github.rest.repos.deleteRelease({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  release_id: duplicate.id
+                });
+              }
+            }
+
       - name: Install packaging dependencies
         run: npm install --no-audit --no-fund
 
