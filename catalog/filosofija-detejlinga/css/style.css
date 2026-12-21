@@ -38,7 +38,7 @@
 .tq-why-visual{min-height:410px;padding:0!important;background:#111820!important;display:block!important}
 .tq-why-visual:before,.tq-why-visual:after{display:none!important}
 .tq-why-visual .tq-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
-.tq-photo-note{position:absolute;z-index:3;left:12px;bottom:12px;padding:6px 10px;border-radius:4px;background:#10151dcc;color:#fff;font:700 10px/1.2 var(--body);letter-spacing:.04em;text-transform:uppercase}
+.tq-photo-note{position:absolute;z-index:3;left:12px;bottom:12px;padding:6px 10px;border-radius:4px;background:#10151dcc;color:#fff;font:700 10px/1.2 Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .tq-photo-note--business{background:#d9a45f;color:#15181d}
 .tq-mechanic-photo{position:relative;min-height:210px;overflow:hidden;background:#10151d}
 .tq-mechanic-photo .tq-photo{display:block;width:100%;height:230px;object-fit:cover;transition:transform .45s ease}
