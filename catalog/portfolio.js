@@ -59,6 +59,18 @@ window.workspacePortfolio = [
     "fg": "#d7f0ff"
   },
   {
+    "name": "Территория Окон",
+    "type": "Окна, балконы и остекление · Краснодар",
+    "status": "Готов",
+    "notes": "16 страниц на основе Bedrock: услуги, шесть фотоальбомов, калькулятор стоимости и трёхшаговая демо-запись на замер.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/territoria-okon/",
+    "image": "https://davidshaton2006-droid.github.io/maket/catalog/territoria-okon/cover.webp",
+    "glyph": "ТО",
+    "bg": "#181c20",
+    "fg": "#efbf37"
+  },
+  {
     "name": "Climate23",
     "type": "Кондиционеры, монтаж и доставка · Краснодар",
     "status": "Готов",
