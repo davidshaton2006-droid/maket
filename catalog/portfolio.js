@@ -217,6 +217,18 @@ window.workspacePortfolio = [
     "fg": "#ffffff"
   },
   {
+    "name": "Натяжные потолки МОК",
+    "type": "Натяжные потолки · Краснодар",
+    "status": "Готов",
+    "notes": "Полноценная концепция: каталог из 12 решений, калькулятор по опубликованному прайсу, реальные фото галереи МОК, примеры расчётов, отзывы, FAQ и адаптивная заявка.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/natyazhnye-potolki-mok/",
+    "image": "https://www.potolkimk.ru/Portals/23/ModulesData/ImageGallery/4264/Image/1657158e-d1be-468f-83f2-08a58481897c.jpg",
+    "glyph": "МОК",
+    "bg": "#174aa5",
+    "fg": "#ffffff"
+  },
+  {
     "name": "ФилоСофия Детейлинга",
     "type": "Детейлинг-студия · Краснодар",
     "status": "Готов",
