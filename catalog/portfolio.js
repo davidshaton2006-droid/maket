@@ -59,6 +59,18 @@ window.workspacePortfolio = [
     "fg": "#d7f0ff"
   },
   {
+    "name": "Climate23",
+    "type": "Кондиционеры, монтаж и доставка · Краснодар",
+    "status": "Готов",
+    "notes": "Сайт «Категории Климата»: 10 моделей с фильтрами, калькулятор мощности, услуги, фотогалерея и демо-заявка.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/climate23/",
+    "image": "https://davidshaton2006-droid.github.io/maket/catalog/climate23/cover.webp",
+    "glyph": "C23",
+    "bg": "#152e3b",
+    "fg": "#b0eb56"
+  },
+  {
     "name": "Союз Климата",
     "type": "Кондиционеры и вентиляция · Краснодар",
     "status": "Готов",
