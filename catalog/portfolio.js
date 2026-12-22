@@ -59,6 +59,18 @@ window.workspacePortfolio = [
     "fg": "#d7f0ff"
   },
   {
+    "name": "Завод окон «Горница»",
+    "type": "Окна, двери и фасадное остекление · Краснодар",
+    "status": "Готов",
+    "notes": "18 страниц: зелёный дизайн, каталог конструкций, сравнение ELEX 58 и 70, фотогалерея и демо-запрос для партнёров.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/gornica/",
+    "image": "https://davidshaton2006-droid.github.io/maket/catalog/gornica/cover.webp",
+    "glyph": "Г",
+    "bg": "#103d2d",
+    "fg": "#b9edc3"
+  },
+  {
     "name": "Территория Окон",
     "type": "Окна, балконы и остекление · Краснодар",
     "status": "Готов",
