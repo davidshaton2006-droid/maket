@@ -263,4 +263,15 @@ window.workspacePortfolio = [
     "bg": "#171c24",
     "fg": "#e9bc7c"
   }
+  {
+    "name": "MOTORLINE — AI автосервис",
+    "type": "Мобильное веб-приложение · Автосервис",
+    "status": "Готов",
+    "notes": "Мобильный кабинет автосервиса с персональным ИИ-консультантом, голосовой записью, подбором диагностики и формой записи.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/motorline/",
+    "glyph": "M",
+    "bg": "#17231e",
+    "fg": "#c9f36a"
+  }
 ];
