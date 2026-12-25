@@ -36,14 +36,14 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname.endsWith("/tts")) {
-      if (!env.ELEVENLABS_API_KEY || !env.ELEVENLABS_VOICE_ID) {
-        return json({ error: "Для естественного голоса добавьте ELEVENLABS_API_KEY и ELEVENLABS_VOICE_ID в секреты Worker." }, 503, headers);
+      if (!env.ELEVENLABS_API_KEY) {
+        return json({ error: "Для естественного голоса добавьте ELEVENLABS_API_KEY в секреты Worker." }, 503, headers);
       }
       try {
         const body = await request.json();
         const text = String(body.text || "").trim().slice(0, 1200);
         if (!text) return json({ error: "Пустой текст для озвучивания." }, 400, headers);
-        const speech = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(env.ELEVENLABS_VOICE_ID) + "?output_format=mp3_44100_128", {
+        const speech = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(env.ELEVENLABS_VOICE_ID || "DhwIuljOm695yhWY4OpF") + "?output_format=mp3_44100_128", {
           method: "POST",
           headers: {
             "xi-api-key": env.ELEVENLABS_API_KEY,
@@ -52,9 +52,9 @@ export default {
           },
           body: JSON.stringify({
             text,
-            model_id: "eleven_v4",
+            model_id: "eleven_multilingual_v2",
             language_code: "ru",
-            voice_settings: { stability: 0.42, similarity_boost: 0.82 }
+            voice_settings: { stability: 0.42, similarity_boost: 0.82, style: 0.25, use_speaker_boost: true }
           })
         });
         if (!speech.ok) {
