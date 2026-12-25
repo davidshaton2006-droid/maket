@@ -262,7 +262,7 @@ window.workspacePortfolio = [
     "glyph": "ФД",
     "bg": "#171c24",
     "fg": "#e9bc7c"
-  }
+  },
   {
     "name": "MOTORLINE — AI автосервис",
     "type": "Мобильное веб-приложение · Автосервис",
