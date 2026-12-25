@@ -64,6 +64,8 @@ export default {
           issue: lead.issue || "",
           mileage: lead.mileage || "",
           symptoms: Array.isArray(lead.symptoms) ? lead.symptoms.slice(0, 8) : [],
+          additionalDirection: lead.secondaryIssue || "",
+          conversationNotes: Array.isArray(lead.notes) ? lead.notes.slice(-5) : [],
           name: lead.name || "",
           phone: lead.phone || ""
         }) + "\n\nИСТОРИЯ ДИАЛОГА:\n" + transcript;
