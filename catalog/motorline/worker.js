@@ -33,6 +33,45 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (origin !== ALLOWED_ORIGIN) return json({ error: "Origin not allowed" }, 403, headers);
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, headers);
+
+    const url = new URL(request.url);
+    if (url.pathname.endsWith("/tts")) {
+      if (!env.ELEVENLABS_API_KEY || !env.ELEVENLABS_VOICE_ID) {
+        return json({ error: "Для естественного голоса добавьте ELEVENLABS_API_KEY и ELEVENLABS_VOICE_ID в секреты Worker." }, 503, headers);
+      }
+      try {
+        const body = await request.json();
+        const text = String(body.text || "").trim().slice(0, 1200);
+        if (!text) return json({ error: "Пустой текст для озвучивания." }, 400, headers);
+        const speech = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(env.ELEVENLABS_VOICE_ID) + "?output_format=mp3_44100_128", {
+          method: "POST",
+          headers: {
+            "xi-api-key": env.ELEVENLABS_API_KEY,
+            "Content-Type": "application/json",
+            "Accept": "audio/mpeg"
+          },
+          body: JSON.stringify({
+            text,
+            model_id: "eleven_v4",
+            language_code: "ru",
+            voice_settings: { stability: 0.42, similarity_boost: 0.82 }
+          })
+        });
+        if (!speech.ok) {
+          const detail = await speech.text();
+          console.error("ElevenLabs TTS error", speech.status, detail.slice(0, 500));
+          return json({ error: "Сервис естественного голоса вернул ошибку (" + speech.status + "). Проверьте API-ключ и ID голоса ElevenLabs." }, 502, headers);
+        }
+        return new Response(speech.body, {
+          status: 200,
+          headers: { ...headers, "Content-Type": "audio/mpeg", "Cache-Control": "no-store" }
+        });
+      } catch (error) {
+        console.error("MOTORLINE TTS error", error?.message || error);
+        return json({ error: "Не удалось создать голосовой ответ." }, 500, headers);
+      }
+    }
+
     if (!env.OPENAI_API_KEY) return json({ error: "AI service is not configured" }, 503, headers);
 
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
