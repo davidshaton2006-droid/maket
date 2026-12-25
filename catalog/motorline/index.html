@@ -42,7 +42,7 @@
 <script>
 const chat=document.getElementById('chat'),input=document.getElementById('input');
 const MOTORLINE_AI_ENDPOINT = ""; // Set the deployed Cloudflare Worker URL here.
-const MOTORLINE_TTS_ENDPOINT = MOTORLINE_AI_ENDPOINT ? MOTORLINE_AI_ENDPOINT.replace(/\\/$/,'') + '/tts' : ''; 
+const MOTORLINE_TTS_ENDPOINT = MOTORLINE_AI_ENDPOINT ? MOTORLINE_AI_ENDPOINT.replace(/\/+$/,'') + '/tts' : ''; 
 let lead={car:'BMW 3 Series, 2017',issue:'',secondaryIssue:'',symptoms:[],notes:[],mileage:'',name:'',phone:'',time:''},recorder=null,recordedChunks=[],recognition=null,recordStarted=0,timer=null,audioUrl=null,conversation=[],lastQuestion='',currentPlan=null,isRecording=false,acceptRecognition=true,voiceStream=null,voiceStopPromise=null;
 let spokenReplies=false, russianVoice=null;
 const rules=[
