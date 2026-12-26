@@ -1,4 +1,4 @@
-import {services as S,cost,lengthText,defaultCar,carLabel,statusList,address,phoneDigits,formatPhone,day,dayName,availability,slots,recommend} from './core.mjs?v=2';
+import {services as S,cost,lengthText,defaultCar,carLabel,statusList,address,phoneDigits,formatPhone,day,dayName,availability,slots,recommend} from './core.mjs?v=3';
 
 // Optional deployed worker.js. Leave empty for the self-contained Pages demo.
 const AI_ENDPOINT = '';
@@ -396,7 +396,7 @@ document.addEventListener('click',e=>{
     reset:()=>show('Новый диалог','<p>Очистить переписку? Автомобиль и записи сохранятся.</p>'+primary('clear','Начать заново')+btn('close','Отмена','','soft full')),
     newDemo:()=>show('Подготовить новый показ?', '<p>Заявки и переписка MOTORLINE в этом браузере будут удалены. Вернутся исходный автомобиль и четыре примера в CRM. Отменить это действие нельзя.</p>'+btn('startOver','Сбросить демо','','soft red full')+primary('close','Оставить данные')),
     startOver:newDemo,
-    clear:()=>{reset();close()},preview:()=>show('Мобильная версия','<iframe title="Мобильная версия MOTORLINE" src="./" width="390" height="780" allow="microphone"></iframe>','preview'),
+    clear:()=>{reset();close()},preview:()=>show('Мобильная версия','<iframe title="Мобильная версия MOTORLINE" src="./?preview=3" width="390" height="780" allow="microphone"></iframe>','preview'),
     book:()=>book(v),slot:()=>book(key,date,time),
     day:()=>{draft.date=v;draft.time='';dateStep()},
     time:()=>{draft.time=v;$$('.times button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#next').disabled=false;$('#next').textContent='Продолжить · '+v},
