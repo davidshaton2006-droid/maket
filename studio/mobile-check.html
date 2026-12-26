@@ -1,0 +1,35 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><title>Мобильная проверка</title>
+<style>body{background:#eee;font:14px system-ui}iframe{background:white;border:0}pre{white-space:pre-wrap}button,select{padding:10px}</style>
+<select id="site"></select> <select id="size"></select> <button id="run">Проверить все</button>
+<pre id="log"></pre><iframe height="760" title="Телефон"></iframe>
+<script>
+const frame=document.querySelector('iframe'),sel=document.querySelector('#site'),size=document.querySelector('#size'),log=document.querySelector('pre'),slugs=['auto-service','detailing-studio','custom-furniture','glazing','heavy-equipment'],widths=[390,320,360,430,768];
+slugs.forEach(x=>sel.add(new Option(x,x)));widths.forEach(x=>size.add(new Option(x,x)));
+addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.origin===location.origin&&e.data?.ready)e.source.postMessage({studio:{slug:sel.value,name:'Производственно-торговая компания «Александровский двор»',rates:[],photos:[],city:'Санкт-Петербург',address:'Проспект Александра Невского, дом 120',phone:'+7 (000) 000-00-00'}},location.origin)});
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function show(){frame.width=size.value;await new Promise(r=>{frame.onload=r;frame.src=sel.value+'.html?preview=1'});for(let n=0;n<40&&!frame.contentDocument.querySelector('.taskX');n++)await pause(50)}
+sel.onchange=show;size.onchange=()=>frame.width=size.value;show();
+document.querySelector('#run').onclick=async function(){
+ this.disabled=sel.disabled=size.disabled=true;log.textContent='';
+ for(let slug of slugs){sel.value=slug;try{await show();let d=frame.contentDocument,q=s=>d.querySelector(s),all=s=>[...d.querySelectorAll(s)],bad=new Set;
+ function test(ok,label){if(!ok)bad.add(label)}
+ test(all('main>section:not([hidden])').length>=10,'sections');
+ for(let w of widths){frame.width=w;await pause(70);
+ test(d.documentElement.scrollWidth<=w+1,'page'+w);
+ for(let e of all('main *,header *,#mobileQuick *')){let r=e.getBoundingClientRect();if(!r.width||e.closest('.filmX,.hero-photo,[hidden],svg,canvas,.railX,.mobile-quick:not(.show):not(.inCalc)'))continue;
+ if((r.right>w+3||r.left< -3)&&e.matches('button,input,select,textarea,h1,h2,.btn,.panel,.result'))bad.add(w+':'+(e.id||e.className||e.tagName)+'@'+Math.round(r.right));
+ if(e.matches('button,select,h1,h2,.btn')&&e.scrollWidth>e.clientWidth+4)bad.add(w+'!'+(e.id||e.className||e.tagName))}
+ }
+ frame.width=390;await pause(80);
+ q('#menu').click();test(q('.links.open'),'menu');q('#menu').click();
+ q('.optionsX button:nth-child(2)').click();await pause(450);
+ test(q('#resultContent').innerText.length>5,'result');test(q('#calculator [aria-pressed=true]'),'choice');
+ for(let s of ['#guideX','#stepsX']){let b=q(s+' .tabsX button:nth-child(2)');b.click();test(b.getAttribute('aria-pressed')==='true',s)}
+ q('.filmX button').click();test(q('.lightX[open]'),'gallery');q('.lightX button').click();q('.taskX input').click();test(q('.checklistX p').innerText.includes('1'),'check');
+ q('#faq summary').click();test(q('#faq details').open,'faq');
+ q('.result [data-request]').click();await pause(60);test(q('dialog[open]'),'dialog');q('dialog[open]')?.close();
+ log.textContent+=slug+' '+([...bad].join(' ')||'OK')+'\n'
+ }catch(e){log.textContent+=slug+' '+e.message+'\n'}}
+ this.disabled=sel.disabled=size.disabled=false;log.textContent+='Готово';await show()
+}
+</script></html>
