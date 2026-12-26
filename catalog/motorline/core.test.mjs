@@ -47,3 +47,9 @@ test('Уточнение услуги после запроса времени',
   const c=context();recommend('Запишите меня на завтра в 11:30',c,[]);
   assert.deepEqual(recommend('Диагностика',c,[]).times,['11:30']);
 });
+test('Различает похожие формулировки и голосовое время',()=>{
+  const cases=[['замена масла в двигателе','oil'],['масло поменять в акпп','gearOil'],['замена шин','tyre'],['машина не едет','engine'],['сход развал','align'],['замена тормозных дисков','disc']];
+  for(const [text,expected] of cases)assert.equal(recommend(text,context(),[]).card,expected);
+  assert.equal(parseCar('у меня ваз 2114',defaultCar).model,'ВАЗ 2114');
+  assert.deepEqual(recommend('Запиши на замену масла завтра в три',context(),[]).times,['15:00']);
+});

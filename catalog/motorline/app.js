@@ -1,4 +1,4 @@
-import {services as S,cost,lengthText,defaultCar,carLabel,statusList,address,phoneDigits,formatPhone,day,dayName,availability,slots,recommend} from './core.mjs?v=1';
+import {services as S,cost,lengthText,defaultCar,carLabel,statusList,address,phoneDigits,formatPhone,day,dayName,availability,slots,recommend} from './core.mjs?v=2';
 
 // Optional deployed worker.js. Leave empty for the self-contained Pages demo.
 const AI_ENDPOINT = '';
@@ -68,7 +68,7 @@ function save(k,value){
 }
 const seed=()=>[
   ['Анна','Audi A4','oil',1,'12:00',1],['Павел','Geely Coolray','diag',0,'15:00',2],['Елена','Kia Rio','brake',2,'17:00',0],['Олег','Skoda Kodiaq','to',-1,'10:00',3]
-].map(([name,model,id,offset,time,status],i)=>({key:String(1042-i),name,phone:'+7900000000'+i,car:{model},id,date:day(offset),time,status,sample:true,source:'Онлайн-запись',note:'Пример заявки для демонстрации',created:Date.now()-3600000*(i+1)}));
+].map(([name,model,id,offset,time,status],i)=>({key:String(1042-i),name,phone:'+7900000001'+i,car:{model},id,date:day(offset),time,status,sample:true,source:'Онлайн-запись',note:'Пример заявки для демонстрации',created:Date.now()-3600000*(i+1)}));
 if(!read('orders',null))save('orders',seed());
 const orders=()=>read('orders',[]);
 const mine=()=>orders().filter(o=>!o.sample);
@@ -134,11 +134,16 @@ const initial=[
 function renderChat(){
   const history=$('#history'), prompts=$('#prompts');
   const label=esc(carLabel(ctx.car));
-  const welcome='<div class="bubble">Здравствуйте! Я Марк, ваш персональный автоконсультант.</div><div class="bubble">Что случилось с <b>'+label+'</b>? Подскажу, что проверить, сориентирую по цене и помогу записаться.<time>'+clock()+'</time></div>';
+  const welcome='<div class="bubble intro">Здравствуйте! Я Марк, ваш персональный автоконсультант.</div><div class="bubble">Что случилось с <b>'+label+'</b>? Подскажу, что проверить, назову цену и помогу записаться.<time>'+clock()+'</time></div>';
   const last=messages.at(-1);
+  const receipts=Object.fromEntries(mine().map(o=>[o.key,o]));
+  const messageBody=m=>{
+    const o=m.key&&receipts[m.key];
+    return o?'Заявка № '+o.key+' · '+statusList[o.status]+'\n'+S[o.id].title+' · '+visitTime(o)+' МСК':m.text;
+  };
   panel.classList.toggle('fresh',!last);
   history.innerHTML='<div class="dateLine">'+(last&&day(0,last.at)!==day()?dayName(day(0,last.at)):'Сегодня')+'</div>'+(!last?welcome:'')+
-    messages.map(m=>'<div class="bubble '+(m.user?'user':'')+'">'+esc(m.text)+'<time>'+clock(m.at)+'</time></div>').join('')+(busy?'<div class="bubble typing">Марк печатает…</div>':'');
+    messages.map(m=>'<div class="bubble '+(m.user?'user':'')+'">'+esc(messageBody(m))+'<time>'+clock(m.at)+'</time></div>').join('')+(busy?'<div class="bubble typing">Марк печатает…</div>':'');
   if(!last){
     prompts.innerHTML='<div class="quickTitle">Быстрые вопросы</div><div class="quick">'+initial.map(([k,t])=>btn('say',icon(k)+esc(t)+icon('out'),t,'prompt')).join('')+'</div>';
   }else if(!busy){
@@ -234,8 +239,8 @@ const appointment=o=>'<div class="summary"><div class="row"><strong class="grow"
 function book(id='',date='',time='',editing=null){
   if(busy)return notify('Подождите ответ Марка');
   if(!id)id=ctx.id||'diag';
-  const chat=ctx.id===id||ctx.danger;
-  const note=chat?[ctx.danger?'Доставка эвакуатором':'',ctx.issue,ctx.detail].filter(Boolean).join(' · '):'';
+  const chat=ctx.id===id||ctx.danger||id==='master'&&messages.length>0;
+  const note=chat?[ctx.danger?'Доставка эвакуатором':'',ctx.issue||messages.findLast(m=>m.user)?.text,ctx.detail].filter(Boolean).join(' · '):'';
   draft=editing?{...editing}:{id,car:{...ctx.car},name:ctx.name||'',phone:ctx.phone||'',note:note.slice(0,500),source:chat?'Марк · Чат':'Онлайн-запись',date:date||ctx.when?.date,time:time||ctx.when?.time,period:ctx.when?.period,history:chat?messages.slice(-16).map(m=>({user:!!m.user,text:m.text})):[]};
   draft.original=editing?JSON.stringify(editing):'';
   dateStep();
@@ -246,6 +251,8 @@ function dateStep(){
   const stale=d.date&&d.date!==selected?.date||d.time&&!selected?.times.includes(d.time);
   d.date=selected?.date||'';
   if(stale)d.time='';
+  if(!stale&&!d.time&&d.period)d.time=selected?.times.find(x=>d.period==='вечер'?x>='17:00':d.period==='утро'?x<'12:00':x>='12:00'&&x<'17:00')||'';
+  d.period='';
   const times=selected?.times||[];
   const days=all.map(x=>'<button type="button" class="day" data-action="day" data-value="'+x.date+'" aria-pressed="'+(x.date===d.date)+'">'+(x.date===day()?'Сегодня':x.date===day(1)?'Завтра':dayName(x.date).split(',')[0])+'<strong>'+dayName(x.date,true)+'</strong></button>').join('');
   show(d.key?'Перенести визит':'Онлайн-запись','<div class="step">1 из 2 · Услуга и время</div><label>Услуга<select id="service" '+(d.key?'disabled':'')+'>'+cards.map(x=>'<option value="'+x.id+'" '+(x===s?'selected':'')+'>'+x.title+'</option>').join('')+'</select></label><p class="hint">'+cost(s)+' · '+lengthText(s)+' · Без расходников</p>'+
@@ -294,7 +301,8 @@ function submit(d){
   o.status=isOwner()&&old?old.status:0;
   o.created=old?.created||Date.now();o.phone=phoneDigits(d.phone);
   save('orders',[o,...all.filter(x=>x.key!==o.key)]);
-  if(isOwner()){refresh();detail(o.key);notify('Визит перенесён');return}
+  if(isOwner()){refresh();renderChat();detail(o.key);notify('Визит перенесён');return}
+  if(ctx.car.model!==o.car.model){ctx={car:o.car};messages=[]}
   ctx.car=o.car;ctx.name=o.name;ctx.phone=o.phone;ctx.when={};ctx.awaiting=false;
   answer({reply:'Заявка № '+o.key+(old?' перенесена':' передана администратору')+'. '+S[o.id].title+', '+visitTime(o)+' МСК. Ожидает подтверждения в демо-CRM.',actions:['visits','crm'],key:o.key});
   show(old?'Визит перенесён':'Заявка отправлена','<div class="success">'+icon('check')+'</div>'+appointment(o)+'<p>Заявка появилась в демо-CRM. После подтверждения статус изменится в «Моих записях».</p>'+primary('crm','Показать заявку в CRM '+icon('out'),o.key)+btn('visits','Мои записи','','soft full'));
@@ -319,7 +327,7 @@ function modify(key,patch){
     const all=orders(),o=all.find(x=>x.key===key);
     if(!o)return close();
     if(patch.status!=null&&!(o.status<3&&(patch.status===4||patch.status===o.status+1)))return detail(key);
-    Object.assign(o,patch);save('orders',all);refresh();
+    Object.assign(o,patch);save('orders',all);refresh();renderChat();
     if(isOwner()&&patch.status!==undefined){close();notify('Статус обновлён')}
     else{detail(key);notify('Сохранено')}
   });
@@ -327,7 +335,7 @@ function modify(key,patch){
 function renderCRM(){
   const data=orders();
   const metrics=[['Все заявки',data.length],['Новые',data.filter(o=>!o.status).length],['На сегодня',data.filter(o=>o.date===day()&&o.status<3).length],['Подтверждены',data.filter(o=>o.status===1).length]];
-  $('#crm').innerHTML='<div class="row heading"><h1 class="grow">Заявки сервиса</h1>'+btn('home','На сайт '+icon('out'))+'</div><p>Демо CRM · Данные хранятся в этом браузере. Время московское.</p><div class="metrics">'+metrics.map(([title,n])=>'<div>'+title+'<strong>'+n+'</strong></div>').join('')+'</div><div class="pair tools"><input id="query" type="search" aria-label="Поиск заявок" placeholder="Клиент, телефон, авто или услуга" value="'+esc(query)+'"><select id="filter" aria-label="Статус заявки"><option value="all">Все статусы</option>'+statusList.map((t,i)=>'<option value="'+i+'" '+(filter==i?'selected':'')+'>'+t+'</option>').join('')+'</select></div><div id="results"></div>';
+  $('#crm').innerHTML='<div class="row heading"><h1 class="grow">Заявки сервиса</h1>'+btn('schedule',icon('calendar')+' Расписание')+'</div><p>Демо CRM · Данные хранятся в этом браузере. Время московское.</p><div class="metrics">'+metrics.map(([title,n])=>'<div>'+title+'<strong>'+n+'</strong></div>').join('')+'</div><div class="pair tools"><input id="query" type="search" aria-label="Поиск заявок" placeholder="Клиент, телефон, авто или услуга" value="'+esc(query)+'"><select id="filter" aria-label="Статус заявки"><option value="all">Все статусы</option>'+statusList.map((t,i)=>'<option value="'+i+'" '+(filter==i?'selected':'')+'>'+t+'</option>').join('')+'</select></div><div id="results"></div>';
   $('#query').oninput=e=>{query=e.target.value;results()};
   $('#filter').onchange=e=>{filter=e.target.value;results()};results();
 }
@@ -340,18 +348,38 @@ function route(){
   close();full(false);const admin=isOwner();
   document.body.classList.toggle('owner',admin);$('#home').hidden=admin;$('#crm').hidden=!admin;
   $('.crmLink').innerHTML=admin?icon('home')+'На сайт':icon('grid')+'Демо CRM';
-  $('.crmLink').href=admin?'#home':'#crm';refresh();window.scrollTo(0,0);
+  $('.crmLink').href=admin?'#home':'#crm';refresh();renderChat();window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
 window.addEventListener('storage',e=>{
+  if(e.key===prefix+'chat'&&!busy&&!input.value){
+    ctx=read('context',{car:defaultCar});messages=read('chat',[]);refresh();renderChat();
+    return;
+  }
   if(e.key!==prefix+'orders')return;
-  refresh();
+  refresh();renderChat();
   if(modal.open&&view==='visits')showVisits();
   if(modal.open&&view.startsWith('detail:')&&!$('#internal:focus'))detail(view.slice(7));
   if(isOwner())notify('Список заявок обновлён');
 });
+function schedule(date=''){
+  const all=orders().filter(o=>o.date>=day()&&o.status<3);
+  const dates=[...new Set([day(),day(1),...all.map(o=>o.date)])].sort();
+  date=date||dates[0];
+  const rows=all.filter(o=>o.date===date).sort((a,b)=>a.time.localeCompare(b.time));
+  show('Расписание','<label>Дата визита<select id="agenda">'+dates.map(d=>'<option value="'+d+'" '+(d===date?'selected':'')+'>'+dayName(d)+'</option>').join('')+'</select></label>'+
+    (rows.map(o=>listButton('detail','<strong>'+o.time+' · '+S[o.id].title+'</strong><small>'+esc(o.car.model)+' · '+esc(o.name)+' · '+lengthText(S[o.id])+'</small>'+stateTag(o),o.key)).join('')||'<p>На эту дату записей нет.</p>')+
+    '<p class="hint">Показаны новые, подтверждённые и принятые в работу заявки. Время московское.</p>');
+  $('#agenda').onchange=e=>schedule(e.target.value);
+}
+function newDemo(){
+  withLock(()=>{
+    save('orders',seed());ctx={car:defaultCar};filter='all';query='';
+    reset();close();full(false);notify('Демо готово к новому показу');
+  });
+}
 function menu(){
-  show('Настройки чата',listButton('car','Мой автомобиль · '+esc(ctx.car.model))+listButton('reset','Начать новый диалог','','reset')+listButton('about','О сервисе')+
+  show('Настройки чата',listButton('car','Мой автомобиль · '+esc(ctx.car.model))+listButton('reset','Начать новый диалог','','reset')+listButton('about','О сервисе')+listButton('newDemo','Подготовить новый показ','','reset')+
     (!small()&&window.top===window?listButton('preview','Вид на телефоне','','phone'):'')+
     '<p class="hint">Демо-консультант подбирает ответы по каталогу и истории обращения. Диагноз подтвердит мастер после осмотра. Диктовку обрабатывает служба распознавания вашего браузера.</p>');
 }
@@ -359,13 +387,15 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-action]');if(!b)return;
   e.preventDefault();const a=b.dataset.action,v=b.dataset.value||'', [key,date,time]=v.split('|');
   const actions={
-    close,home:()=>{close();full(false);if(isOwner())location.hash='home';else window.scrollTo({top:0,behavior:'smooth'})},
+    close,schedule:()=>schedule(),home:()=>{close();full(false);if(isOwner())location.hash='home';else window.scrollTo({top:0,behavior:'smooth'})},
     all:catalogue,about,menu,car:editCar,visits:showVisits,service:()=>service(v),
     expand:()=>full(!expanded),mic,sound,
     say:()=>send(v),resume:()=>send('Ближайшее время'),
     ask:()=>{close();send('Сколько стоит '+S[v].title+'?',v)},
     expert:()=>{close();send('Хочу на консультацию к мастеру. Специалист — '+v,'master')},
     reset:()=>show('Новый диалог','<p>Очистить переписку? Автомобиль и записи сохранятся.</p>'+primary('clear','Начать заново')+btn('close','Отмена','','soft full')),
+    newDemo:()=>show('Подготовить новый показ?', '<p>Заявки и переписка MOTORLINE в этом браузере будут удалены. Вернутся исходный автомобиль и четыре примера в CRM. Отменить это действие нельзя.</p>'+btn('startOver','Сбросить демо','','soft red full')+primary('close','Оставить данные')),
+    startOver:newDemo,
     clear:()=>{reset();close()},preview:()=>show('Мобильная версия','<iframe title="Мобильная версия MOTORLINE" src="./" width="390" height="780" allow="microphone"></iframe>','preview'),
     book:()=>book(v),slot:()=>book(key,date,time),
     day:()=>{draft.date=v;draft.time='';dateStep()},
@@ -379,5 +409,5 @@ document.addEventListener('click',e=>{
   };
   if(actions[a])actions[a]();
 });
-route();renderChat();
+route();
 
