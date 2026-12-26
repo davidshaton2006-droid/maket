@@ -172,12 +172,12 @@ function mountScene(){
  }
  let z=side;box(-.65,.91,z*.99-.075,.19,.09,.15,tone(c,.85),auto?4:3);
  for(let x of [-.04,.87])box(x,.798,z*.935-.015,.16,.026,.03,'#d0dbe0',bodyID);
- for(let wx of [-1.34,1.36]){
+ for(let wx of [-1.34,1.36]){let wheelStart=faces.length;
  function point(r,angle,depth){return [wx+Math.cos(angle)*r,.396+Math.sin(angle)*r,side*depth]}
  for(let j=0;j<40;j++){let a=j*Math.PI/20,b=(j+1)*Math.PI/20;face([point(.4,a,.76),point(.4,b,.76),point(.4,b,.973),point(.4,a,.973)],'#17202a',auto?1:-1)}
  for(let [r,offset,color] of [[.422,.95,'#111a22'],[.398,.975,'#202830'],[.308,.98,'#a8b7c1'],[.28,.985,'#18212a'],[.209,.99,'#54636e']])face(Array.from({length:44},(_,i)=>point(r,i*Math.PI/22,offset)),color,auto?1:-1);
  for(let j=0;j<10;j++){let a=j*Math.PI/5;face([point(.062,a-.28,.999),point(.29,a-.07,.999),point(.29,a+.1,.999),point(.062,a+.18,.999)],'#c6d3db',auto?1:-1)}
- face(Array.from({length:24},(_,i)=>point(.08,i*Math.PI/12,1.01)),trim,auto?2:-1)
+ face(Array.from({length:24},(_,i)=>point(.08,i*Math.PI/12,1.01)),trim,auto?2:-1);if(side*cs>.45)faces.slice(wheelStart).forEach((f,i)=>f.z=7+wx*sn+i*.0001)
  }
  }
  names.forEach((n,i)=>$('zone'+i).setAttribute('aria-pressed',String(auto?Q('.symptom[data-value="'+['engine','noise','brake','cool','electro'][i]+'"]').getAttribute('aria-pressed')==='true':zones.has(n))))

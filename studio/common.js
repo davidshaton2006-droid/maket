@@ -6,6 +6,6 @@ function safe(s,img=false){try{if(img&&/^data:image\/(png|jpeg|webp);base64,[A-Z
 async function startSite(run){try{let q=new URLSearchParams(location.search),id=q.get('id'),c;
 if(q.has('preview')&&parent!==window){c=await new Promise(resolve=>{addEventListener('message',function listen(e){if(e.origin===location.origin&&e.source===parent&&e.data?.studio){removeEventListener('message',listen);resolve(e.data.studio)}});parent.postMessage({ready:true},location.origin)})}
 else if(id&&/^[a-f0-9-]{36}$/.test(id)){let res=await fetch('./clients/'+id+'.json');if(!res.ok)throw Error();c=await res.json()}
-else{let hash=location.hash.slice(1).split('~')[0];c=await unpack(hash);document.addEventListener('click',e=>{let a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();document.getElementById(a.hash.slice(1))?.scrollIntoView()}})}
+else{let hash=location.hash.slice(1).split('~')[0];c=await unpack(hash);window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==hash)location.reload()});document.addEventListener('click',e=>{let a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();document.getElementById(a.hash.slice(1))?.scrollIntoView()}})}
 if(!c.name||!Array.isArray(c.rates)||!location.pathname.endsWith('/'+c.slug+'.html'))throw Error();await run(c);document.body.style.visibility='visible'
 }catch(e){console.error(e);document.body.textContent='Не удалось открыть проект. Проверьте ссылку целиком. Если проект только что опубликован, обновите страницу через минуту.';document.body.style.cssText='padding:10%;visibility:visible'}}
