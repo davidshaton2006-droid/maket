@@ -1,0 +1,4 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Открытие сайта</title><body>Открываем сайт…<script>
+const id=location.search.slice(1),slug=['auto-service','detailing-studio','custom-furniture','glazing','heavy-equipment'][Number(id[0])];
+if(slug&&/^[0-4][a-f0-9]{20}$/.test(id))location.replace('../studio/'+slug+'.html?id='+id);else document.body.textContent='Проверьте ссылку.'
+</script></body></html>

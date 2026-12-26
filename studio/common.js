@@ -5,6 +5,7 @@ async function unpack(s){if(s.length>200000)throw Error();let bytes=Uint8Array.f
 function safe(s,img=false){try{if(img&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s))return s;let u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}}
 async function startSite(run){try{let q=new URLSearchParams(location.search),id=q.get('id'),c;
 if(q.has('preview')&&parent!==window){c=await new Promise(resolve=>{addEventListener('message',function listen(e){if(e.origin===location.origin&&e.source===parent&&e.data?.studio){removeEventListener('message',listen);resolve(e.data.studio)}});parent.postMessage({ready:true},location.origin)})}
+else if(id&&/^[0-4][a-f0-9]{20}$/.test(id)){let path='studio/clients/'+id+'.json';let res=await fetch('../'+path);if(!res.ok)res=await fetch('https://raw.githubusercontent.com/davidshaton2006-droid/maket/main/'+path);if(!res.ok)throw Error();c=await res.json()}
 else if(id&&/^[a-f0-9-]{36}$/.test(id)){let res=await fetch('./clients/'+id+'.json');if(!res.ok)throw Error();c=await res.json()}
 else{let hash=location.hash.slice(1).split('~')[0];c=await unpack(hash);window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==hash)location.reload()});document.addEventListener('click',e=>{let a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();document.getElementById(a.hash.slice(1))?.scrollIntoView()}})}
 if(!c.name||!Array.isArray(c.rates)||!location.pathname.endsWith('/'+c.slug+'.html'))throw Error();await run(c);document.body.style.visibility='visible'
