@@ -1,6 +1,66 @@
 /* Public portfolio only; do not put CRM data in this file. */
 window.workspacePortfolio = [
   {
+    "name": "Автосервис — подбор ремонта",
+    "type": "Автосервис · универсальный сайт",
+    "status": "Готов",
+    "notes": "Диагностика по симптомам, услуги, подготовка обращения и обратная связь без привязки к компании.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/auto-service/",
+    "image": "https://davidshaton2006-droid.github.io/maket/catalog/auto-service/hero.webp",
+    "glyph": "АВ",
+    "bg": "#12202c",
+    "fg": "#f4b52f"
+  },
+  {
+    "name": "Детейлинг — конфигуратор пакетов",
+    "type": "Детейлинг · универсальный сайт",
+    "status": "Готов",
+    "notes": "Премиальная витрина, интерактивный выбор пакета и дополнительных услуг, расчёт стоимости.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/detailing-studio/",
+    "image": "https://davidshaton2006-droid.github.io/maket/catalog/detailing-studio/hero.webp",
+    "glyph": "ДЕ",
+    "bg": "#19191d",
+    "fg": "#c6d9e3"
+  },
+  {
+    "name": "Мебель — калькулятор кухни",
+    "type": "Мебель на заказ · универсальный сайт",
+    "status": "Готов",
+    "notes": "Каталог решений, расчёт кухни по планировке, длинам и материалам, подготовка запроса.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/custom-furniture/",
+    "image": "https://davidshaton2006-droid.github.io/maket/catalog/custom-furniture/hero.webp",
+    "glyph": "МЕ",
+    "bg": "#f4f0e9",
+    "fg": "#627550"
+  },
+  {
+    "name": "Окна — калькулятор остекления",
+    "type": "Остекление · универсальный сайт",
+    "status": "Готов",
+    "notes": "Подбор конструкции, габаритов, профиля, стеклопакета и монтажа с ориентировочным расчётом.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/glazing/",
+    "image": "https://davidshaton2006-droid.github.io/maket/catalog/glazing/hero.webp",
+    "glyph": "ОК",
+    "bg": "#e5f1f3",
+    "fg": "#087e86"
+  },
+  {
+    "name": "Спецтехника — аренда",
+    "type": "Спецтехника · универсальный сайт",
+    "status": "Готов",
+    "notes": "Фильтруемый каталог, аренда по часам и сменам, карточка запроса с датой и параметрами объекта.",
+    "kind": "mockup",
+    "url": "https://davidshaton2006-droid.github.io/maket/catalog/heavy-equipment/",
+    "image": "https://davidshaton2006-droid.github.io/maket/catalog/heavy-equipment/hero.webp",
+    "glyph": "СП",
+    "bg": "#242a28",
+    "fg": "#e8a923"
+  },
+  {
     "name": "Коммерческое предложение",
     "type": "Коммерческое предложение · Давид Шатон",
     "status": "Готов",
