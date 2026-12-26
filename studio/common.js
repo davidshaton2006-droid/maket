@@ -1,0 +1,11 @@
+const enc=new TextEncoder(),dec=new TextDecoder();
+function b64(bytes){let s='';for(let i=0;i<bytes.length;i+=16000)s+=String.fromCharCode(...bytes.subarray(i,i+16000));return btoa(s)}
+async function pack(c){return b64(new Uint8Array(await new Response(new Blob([JSON.stringify(c)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')}
+async function unpack(s){if(s.length>200000)throw Error();let bytes=Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0)),reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(),str='';const decoder=new TextDecoder();for(;;){let x=await reader.read();if(x.done)break;str+=decoder.decode(x.value,{stream:true});if(str.length>300000)throw Error()}return JSON.parse(str+decoder.decode())}
+function safe(s,img=false){try{if(img&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s))return s;let u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}}
+async function startSite(run){try{let q=new URLSearchParams(location.search),id=q.get('id'),c;
+if(q.has('preview')&&parent!==window){c=await new Promise(resolve=>{addEventListener('message',function listen(e){if(e.origin===location.origin&&e.source===parent&&e.data?.studio){removeEventListener('message',listen);resolve(e.data.studio)}});parent.postMessage({ready:true},location.origin)})}
+else if(id&&/^[a-f0-9-]{36}$/.test(id)){let res=await fetch('./clients/'+id+'.json');if(!res.ok)throw Error();c=await res.json()}
+else{let hash=location.hash.slice(1).split('~')[0];c=await unpack(hash);document.addEventListener('click',e=>{let a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();document.getElementById(a.hash.slice(1))?.scrollIntoView()}})}
+if(!c.name||!Array.isArray(c.rates)||!location.pathname.endsWith('/'+c.slug+'.html'))throw Error();await run(c);document.body.style.visibility='visible'
+}catch(e){console.error(e);document.body.textContent='Не удалось открыть проект. Проверьте ссылку целиком. Если проект только что опубликован, обновите страницу через минуту.';document.body.style.cssText='padding:10%;visibility:visible'}}
