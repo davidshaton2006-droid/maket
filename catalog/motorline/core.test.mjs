@@ -53,3 +53,14 @@ test('Различает похожие формулировки и голосо
   assert.equal(parseCar('у меня ваз 2114',defaultCar).model,'ВАЗ 2114');
   assert.deepEqual(recommend('Запиши на замену масла завтра в три',context(),[]).times,['15:00']);
 });
+test('Все названия и кнопки уточнения сохраняют смысл запроса',()=>{
+  for(const s of Object.values(services)){
+    assert.equal(recommend(s.title,context(),[]).card,s.id);
+    for(const text of s.options){
+      const ctx={...context(),id:s.id,awaiting:true};
+      const response=recommend(text,ctx,[]);
+      if(ctx.danger)assert.match(response.reply,/Не продолжайте/);
+      else assert.equal(response.card,s.id,text);
+    }
+  }
+});
