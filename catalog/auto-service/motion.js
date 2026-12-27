@@ -70,8 +70,10 @@
   track.after(archive);
 
   // Garage shutters open once on entry; copy follows in a separate stagger.
+  let entranceStarted = false;
   const startEntrance = () => {
-    if (reduced) return;
+    if (reduced || entranceStarted) return;
+    entranceStarted = true;
     document.documentElement.classList.add('is-entering');
     window.setTimeout(() => document.documentElement.classList.remove('is-entering'),2300);
   };
