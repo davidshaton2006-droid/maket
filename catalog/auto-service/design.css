@@ -505,6 +505,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;line-height:.9;letter-spacin
 }
 .hero-photo{
   z-index:0;transform:scale(var(--hero-scale,1.08)) translate3d(0,var(--hero-y,0px),0);
+  animation:none;
   transform-origin:54% 50%;will-change:transform
 }
 .hero:before,.hero:after{z-index:2}
