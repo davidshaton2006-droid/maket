@@ -1,0 +1,3 @@
+<!doctype html><meta charset=utf-8><title>WERK · Проверка экранов</title><style>body{background:#aaa;font:15px sans-serif}iframe{border:none;background:white}</style><pre></pre><iframe src="./index.html" width="390" height="800"></iframe><script>
+const f=document.querySelector('iframe');f.onload=async()=>{let d=f.contentDocument;await d.fonts.ready;for(let w of [320,360,430,768,1024,390]){f.width=w;await new Promise(r=>setTimeout(r,200));document.querySelector('pre').textContent+=[w,d.documentElement.scrollWidth,d.querySelectorAll('main>section:not([hidden])').length,...[...d.querySelectorAll('h1,h2,.btn,.job,.pin')].filter(e=>e.clientWidth&&e.scrollWidth-e.clientWidth>4).map(e=>e.innerText.slice(0,20))].join(' ')+'\n'}}
+</script>
