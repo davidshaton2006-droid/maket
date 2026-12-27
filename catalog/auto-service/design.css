@@ -655,7 +655,7 @@ html.is-entering .hero-doors .door-right{animation:garage-right 1.4s cubic-bezie
   .process-step:nth-child(4){top:114px}
   .process-step .process-dot{top:31px;left:25px}
   .process-step h3{font-size:clamp(32px,8vw,42px)}
-  .gallery-accordion{height:clamp(370px,112vw,470px);min-height:370px;gap:9px}
+  .gallery-accordion{display:flex;height:clamp(370px,112vw,470px);min-height:370px;gap:9px}
   .gallery-accordion .gallery-panel,
   .gallery-accordion .gallery-panel.is-active{flex:0 0 82vw}
   .gallery-panel-content{left:16px;right:16px;bottom:16px}
